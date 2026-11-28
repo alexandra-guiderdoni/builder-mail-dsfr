@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- PDG-LARGE-FILE-JUSTIFICATION: page autonome générée ; parseur, moteur et ressources incorporés depuis les sources séparées. -->
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-R2oquwKV5hf03zPUnh8vDwhcWKNCwtq6h/TB4DZzfhg=' 'sha256-ILv5CXOFlTyzlws2iub95UHIZlEwwWp6blWVflKmPTk=';style-src 'unsafe-inline';img-src data: blob:;frame-src blob:;base-uri 'none';form-action 'none';connect-src 'none';worker-src 'none'"><title>Collecte SNUM · Convertisseur de courriels</title><style>:root { color-scheme:light; font:100%/1.5 Arial,Helvetica,sans-serif; color:#161616; background:#f6f6f6; }
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-R2oquwKV5hf03zPUnh8vDwhcWKNCwtq6h/TB4DZzfhg=' 'sha256-QNfN0u42PDHx6bt7YqIlJW6Kid7exIZpQ+DaZHis43Y=';style-src 'unsafe-inline';img-src data: blob:;frame-src blob:;base-uri 'none';form-action 'none';connect-src 'none';worker-src 'none'"><title>Collecte SNUM · Convertisseur de courriels</title><style>:root { color-scheme:light; font:100%/1.5 Arial,Helvetica,sans-serif; color:#161616; background:#f6f6f6; }
 * { box-sizing:border-box; } body { margin:0; } button,input,select,textarea { font:inherit; }
 header { display:flex; justify-content:space-between; gap:24px; background:#fff; border-top:6px solid #000091; border-bottom:1px solid #ddd; padding:24px 3vw; }
 h1 { margin:0 0 8px; color:#000091; font-size:1.9rem; line-height:1.25; } h2 { font-size:1.25rem; margin:0 0 18px; } h3 { font-size:1.15rem; margin:0 0 8px; }
@@ -420,6 +420,72 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
   // Un moteur qui lit ces styles sans comprendre min() garde le rendu dérivé : seules min(), width:auto
   // et des largeurs identiques à la conception sont ajoutées hors des règles !important de tête.
   // Contrairement à la copie, il conserve avec ces styles les largeurs, les proportions des colonnes et les logos.
+  // #257 : le moteur Word d’Outlook classique crée un paragraphe vide entre deux tableaux qui se suivent, à la racine
+  // comme dans une cellule, ce qui coupait le cadre du courriel ; et il n’applique pas margin:auto. Pour lui seul, par
+  // commentaires conditionnels, les tableaux frères deviennent les lignes d’un même tableau et chaque tableau centré
+  // est entouré d’un bloc centré. Rien de cela n’entre dans le DOM : aucun attribut de présentation n’est ajouté, et
+  // les autres moteurs ne lisent que des commentaires. Essayé sur le courriel collé dans Outlook 16.0.20625, donc
+  // réservé à la copie. Écrit sans toucher aux attributs style, dont les propriétés mso-* survivent.
+  function wordFrame(doc) {
+    const comment = markup => doc.createComment("[if mso]>" + markup + "<![endif]");
+    // Dernière largeur en pixels écrite dans le style : l’export la fait suivre d’une borne min() que le DOM retiendrait.
+    const pixels = table => { const found = [...(table.getAttribute("style") || "").matchAll(/(?:^|;)\s*width\s*:\s*(\d+(?:\.\d+)?)px/gi)].pop(); return found ? Math.round(Number.parseFloat(found[1])) : 0; };
+    const tablesOf = parent => [...parent.children].filter(element => element.tagName === "TABLE");
+    const centred = table => table.style.marginLeft === "auto" && table.style.marginRight === "auto";
+    const join = (parent, tables, width, centre) => {
+      const size = width ? ` width="${width}" style="width:${width}px;border-collapse:collapse;"` : ' style="border-collapse:collapse;"';
+      parent.insertBefore(comment(`<table role="presentation" cellpadding="0" cellspacing="0" border="0"${centre ? ' align="center"' : ""}${size}><tr><td style="padding:0;">`), tables[0]);
+      for (const table of tables.slice(1)) parent.insertBefore(comment('</td></tr><tr><td style="padding:0;">'), table);
+      tables[tables.length - 1].after(comment("</td></tr></table>"));
+    };
+    for (const cell of doc.querySelectorAll("td")) { const tables = tablesOf(cell); if (tables.length > 1) join(cell, tables, Math.max(...tables.map(pixels)), tables.some(centred)); }
+    const roots = tablesOf(doc.body);
+    if (roots.length > 1) join(doc.body, roots, 620, roots.some(centred));
+    // Après les réunions : le bloc centré se glisse entre le tableau et les commentaires qui le séparent de ses frères.
+    for (const table of doc.querySelectorAll("table")) if (centred(table)) { table.before(comment('<div align="center">')); table.after(comment("</div>")); }
+    // Word ignore « inherit » sur un titre et lui donne sa propre taille, plus grande : le titre passait sur une ligne
+    // de plus. La valeur héritée est écrite en clair, lue sur l’ancêtre le plus proche qui la fixe.
+    const inherited = (element, property) => { for (let node = element.parentElement; node; node = node.parentElement) { const value = node.style[property]; if (value && value !== "inherit") return value; } return ""; };
+    for (const heading of doc.querySelectorAll("h1,h2,h3,h4,h5,h6")) {
+      const explicit = [["fontSize", "font-size"], ["lineHeight", "line-height"], ["fontWeight", "font-weight"]].filter(([property]) => heading.style[property] === "inherit")
+        .map(([property, name]) => [name, inherited(heading, property) || (name === "font-weight" ? "normal" : "")]).filter(([, value]) => value);
+      if (explicit.length) heading.setAttribute("style", (heading.getAttribute("style") || "") + ";" + explicit.map(([name, value]) => name + ":" + value).join(";") + ";");
+    }
+    // Word colore un lien de son propre bleu s’il n’a pas de couleur en ligne : la règle de tête des liens, en mode
+    // clair, est recopiée sur ceux qui n’en portent pas.
+    // Les blocs @media sont écartés en comptant les accolades, quelle que soit leur profondeur.
+    const withoutMedia = css => { let kept = "", from = 0; for (;;) { const at = css.indexOf("@media", from); if (at < 0) return kept + css.slice(from); kept += css.slice(from, at);
+      let end = css.indexOf("{", at), depth = 0; if (end < 0) return kept; for (; end < css.length; end++) { if (css[end] === "{") depth++; else if (css[end] === "}" && --depth === 0) break; } from = end + 1; } };
+    const linkColor = [...doc.querySelectorAll("style")].map(sheet => withoutMedia(sheet.textContent))
+      .flatMap(css => [...css.matchAll(/(?:^|\})\s*a\[href\]\s*\{\s*color\s*:\s*(#[0-9a-f]{3,8})\s*;?\s*\}/gi)]).map(found => found[1]).pop();
+    if (linkColor) for (const link of doc.querySelectorAll("a[href]")) if (!link.style.color) link.setAttribute("style", (link.getAttribute("style") || "") + ";color:" + linkColor + ";");
+    // Word retire au collage le masquage du pré-en-tête et l’affichait en clair. Il est exclu pour lui, et remplacé
+    // par une copie qu’il lit seul, en blanc et à un pixel. Une saisie sur plusieurs lignes y tient sur une seule.
+    const preheader = [...doc.body.children].find(element => element.tagName === "DIV" && /mso-hide\s*:\s*all/i.test(element.getAttribute("style") || ""));
+    if (preheader) {
+      const flat = preheader.cloneNode(true); for (const line of flat.querySelectorAll("br")) line.replaceWith(" ");
+      const text = flat.textContent.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/-/g, "&#45;");
+      preheader.before(doc.createComment("[if !mso]><!")); preheader.after(doc.createComment("<![endif]"));
+      preheader.nextSibling.after(comment('<div style="font-size:1px;line-height:1px;color:#ffffff;mso-line-height-rule:exactly;">' + text + "</div>"));
+    }
+    // Word donne à une liste son propre retrait, 48 px, et ignore celui de l’atelier : les puces étaient décalées. Il
+    // lit seul une ouverture de liste dont la marge ramène ce retrait à celui de l’aperçu ; les autres moteurs gardent
+    // l’ouverture d’origine. Une marge négative en clair serait retirée par les messageries web.
+    for (const list of doc.querySelectorAll("ul")) {
+      // Retrait en pixels seulement : une autre unité n’a pas été essayée dans Word.
+      if (list.closest("li") || !/^\d+(\.\d+)?px$/.test(list.style.paddingLeft)) continue;
+      const indent = Number.parseFloat(list.style.paddingLeft);
+      list.before(comment('<ul style="margin:0 0 0 ' + (indent - 48) + 'px;">'), doc.createComment("[if !mso]><!")); list.prepend(doc.createComment("<![endif]"));
+    }
+    // Word ignore la marge d’une image : le logo de l’opérateur touchait le logo Marianne. Elle est reportée sur sa
+    // cellule par une propriété que Word lit seul.
+    for (const image of doc.querySelectorAll("td > img")) {
+      // Marges en pixels, cellule sans retrait propre : seul ce cas a été essayé dans Word.
+      const cell = image.parentElement, style = cell.getAttribute("style") || "", pixels = value => /^\d+(\.\d+)?px$/.test(value) ? Number.parseFloat(value) : 0;
+      const left = pixels(image.style.marginLeft), top = pixels(image.style.marginTop), bare = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].every(side => !(Number.parseFloat(cell.style[side]) > 0));
+      if ((left > 0 || top > 0) && bare && !/mso-padding-alt/i.test(style)) cell.setAttribute("style", style + ";mso-padding-alt:" + top + "px 0 0 " + left + "px;");
+    }
+  }
   function exportHtml(value) {
     const doc = new DOMParser().parseFromString(html(value), "text/html");
     const add = (element, css) => element.setAttribute("style", (element.getAttribute("style") || "") + ";" + css);
@@ -476,7 +542,8 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
       if (table.parentElement === doc.body) {
         // Une messagerie peut remplacer width par 800px. La borne logique reste
         // prioritaire ; WebKit ignore max-width sur les tables à largeur fixe.
-        add(table, "width:620px;margin:0;inline-size:min(100%,620px)!important;");
+        // Le courriel est centré dans la fenêtre du message, comme dans le fichier téléchargé.
+        add(table, "width:620px;margin:0 auto;inline-size:min(100%,620px)!important;");
       }
       // WebKit ignore max-width sur une table de largeur fixe en pixels, imbriquée ou racine.
       // #250 : la borne min() s’écrit dans inline-size, et la largeur fixe reste la dernière déclaration width.
@@ -523,6 +590,7 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
     }
     for (const element of doc.querySelectorAll(".hide-white")) add(element, "display:none;");
     for (const element of doc.querySelectorAll(".hide-black")) add(element, "display:block;");
+    wordFrame(doc);
     return "<!doctype html>" + doc.documentElement.outerHTML;
   }
   // Poids du HTML remis au presse-papiers, en octets UTF-8, images incorporées comprises (#35).
