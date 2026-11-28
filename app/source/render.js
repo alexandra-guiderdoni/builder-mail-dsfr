@@ -155,7 +155,7 @@
     };
     for (const cell of doc.querySelectorAll("td")) { const tables = tablesOf(cell); if (tables.length > 1) join(cell, tables, Math.max(...tables.map(pixels)), tables.some(centred)); }
     const roots = tablesOf(doc.body);
-    if (roots.length > 1) join(doc.body, roots, 620, false);
+    if (roots.length > 1) join(doc.body, roots, 620, roots.some(centred));
     // Après les réunions : le bloc centré se glisse entre le tableau et les commentaires qui le séparent de ses frères.
     for (const table of doc.querySelectorAll("table")) if (centred(table)) { table.before(comment('<div align="center">')); table.after(comment("</div>")); }
     // Word ignore « inherit » sur un titre et lui donne sa propre taille, plus grande : le titre passait sur une ligne
@@ -168,14 +168,18 @@
     }
     // Word colore un lien de son propre bleu s’il n’a pas de couleur en ligne : la règle de tête des liens, en mode
     // clair, est recopiée sur ceux qui n’en portent pas.
-    const linkColor = [...doc.querySelectorAll("style")].map(sheet => sheet.textContent.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, ""))
+    // Les blocs @media sont écartés en comptant les accolades, quelle que soit leur profondeur.
+    const withoutMedia = css => { let kept = "", from = 0; for (;;) { const at = css.indexOf("@media", from); if (at < 0) return kept + css.slice(from); kept += css.slice(from, at);
+      let end = css.indexOf("{", at), depth = 0; if (end < 0) return kept; for (; end < css.length; end++) { if (css[end] === "{") depth++; else if (css[end] === "}" && --depth === 0) break; } from = end + 1; } };
+    const linkColor = [...doc.querySelectorAll("style")].map(sheet => withoutMedia(sheet.textContent))
       .flatMap(css => [...css.matchAll(/(?:^|\})\s*a\[href\]\s*\{\s*color\s*:\s*(#[0-9a-f]{3,8})\s*;?\s*\}/gi)]).map(found => found[1]).pop();
     if (linkColor) for (const link of doc.querySelectorAll("a[href]")) if (!link.style.color) link.setAttribute("style", (link.getAttribute("style") || "") + ";color:" + linkColor + ";");
     // Word retire au collage le masquage du pré-en-tête et l’affichait en clair. Il est exclu pour lui, et remplacé
-    // par une copie qu’il lit seul, en blanc et à un pixel : le texte reste disponible pour l’aperçu du destinataire.
+    // par une copie qu’il lit seul, en blanc et à un pixel. Une saisie sur plusieurs lignes y tient sur une seule.
     const preheader = [...doc.body.children].find(element => element.tagName === "DIV" && /mso-hide\s*:\s*all/i.test(element.getAttribute("style") || ""));
     if (preheader) {
-      const text = preheader.textContent.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/-/g, "&#45;");
+      const flat = preheader.cloneNode(true); for (const line of flat.querySelectorAll("br")) line.replaceWith(" ");
+      const text = flat.textContent.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/-/g, "&#45;");
       preheader.before(doc.createComment("[if !mso]><!")); preheader.after(doc.createComment("<![endif]"));
       preheader.nextSibling.after(comment('<div style="font-size:1px;line-height:1px;color:#ffffff;mso-line-height-rule:exactly;">' + text + "</div>"));
     }
@@ -236,7 +240,8 @@
       if (table.parentElement === doc.body) {
         // Une messagerie peut remplacer width par 800px. La borne logique reste
         // prioritaire ; WebKit ignore max-width sur les tables à largeur fixe.
-        add(table, "width:620px;margin:0;inline-size:min(100%,620px)!important;");
+        // Le courriel est centré dans la fenêtre du message, comme dans le fichier téléchargé.
+        add(table, "width:620px;margin:0 auto;inline-size:min(100%,620px)!important;");
       }
       // WebKit ignore max-width sur une table de largeur fixe en pixels, imbriquée ou racine.
       // #250 : la borne min() s’écrit dans inline-size, et la largeur fixe reste la dernière déclaration width.

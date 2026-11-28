@@ -98,9 +98,15 @@ logo Marianne en en-tête et en pied de page, sans vide ; avant, deux. « Insér
 comme texte » n’a pas été trouvé par « Joindre un fichier », « Parcourir ce PC » :
 la fenêtre n’a qu’un bouton « Insérer ». Depuis #257, le cadre y est continu, le contenu centré dans son cadre et le
 titre à sa taille ; avant, un blanc séparait les blocs. Écarts normaux avec
-l’aperçu : police de repli Arial si Marianne n’est pas installée, courriel
-aligné à gauche de la fenêtre. Non observés : lecture côté destinataire, thème
-sombre, autres départs.
+l’aperçu : police de repli Arial si Marianne n’est pas installée, puces de
+liste plus petites, logo de l’opérateur collé au logo Marianne. Le courriel
+copié est centré dans la fenêtre du message, dans Outlook classique comme dans
+le nouvel Outlook. Les 52 composants ont été collés dans les deux, en brouillon.
+Le pré-en-tête y est une copie blanche d’un pixel, réservée à Outlook classique.
+Non observés : envoi et lecture côté destinataire (un compte neuf atteint vite
+sa limite quotidienne d’envoi : le dire, ne pas vérifier le compte à la place
+de l’utilisateur), thème sombre, effet de la copie blanche sur les filtres
+antispam.
 
 Entre « Copier le courriel » et le collage, ne rien copier d’autre : remplir le
 destinataire et l’objet par un copier-coller remplace le courriel dans le

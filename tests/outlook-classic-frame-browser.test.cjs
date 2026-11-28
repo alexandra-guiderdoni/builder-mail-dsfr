@@ -18,7 +18,8 @@ const inspect = () => {
   const inCentre = t => t.parentElement.tagName === 'DIV' && t.parentElement.getAttribute('align') === 'center' && t.parentElement.children.length === 1;
   return {siblings, roots: roots.length, rows: roots[0] ? roots[0].rows.length : 0, auto: auto.length, centred: auto.filter(inCentre).length,
     uncoloured: [...document.querySelectorAll('a[href]')].filter(a => !a.style.color).length, links: document.querySelectorAll('a[href]').length,
-    preheader: [...document.body.children].filter(e => e.tagName === 'DIV').map(e => ({text: e.textContent, size: e.style.fontSize, colour: e.style.color, hidden: e.style.display === 'none'})),
+    inline: [...document.querySelectorAll('a[href]')].map(a => a.style.color), computed: [...document.querySelectorAll('a[href]')].map(a => getComputedStyle(a).color), rootAlign: roots[0] ? roots[0].getAttribute('align') : null,
+    preheader: [...document.body.children].filter(e => e.tagName === 'DIV' && !e.hasAttribute('align')).map(e => ({text: e.textContent, size: e.style.fontSize, colour: e.style.color, hidden: e.style.display === 'none'})),
     aligned: document.querySelectorAll('[align]').length, joined: document.querySelectorAll('table[align=center]').length, headings: [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(h => ({size: h.style.fontSize, line: h.style.lineHeight})), text: document.body.innerText.replace(/\s+/g, ' ').trim()};
 };
 
@@ -29,11 +30,17 @@ test('commentaires dépliés, le courriel copié est un seul tableau, sans table
     await page.goto(portable); await page.waitForFunction(() => window.MailBuilder?.ready);
     const documents = await page.evaluate(() => {
       const M = MailBuilder.Model, R = MailBuilder.Render, id = name => MailBuilder.catalog.components.findIndex(c => c.id === name);
-      const make = (name, indexes) => { const value = M.create('Recette cadre', indexes); return {name, blocks: indexes.length, html: R.html(value), exportHtml: R.exportHtml(value), clipboardHtml: R.clipboardHtml(value)}; };
-      return [make('départ information', ['mail-02', 'mail-05', 'mail-08', 'mail-19', 'mail-40', 'mail-47', 'mail-49'].map(id)), make('les 52 composants', Array.from({length: 52}, (_, index) => index)), make('mail-05 seul', [id('mail-05')])];
+      const make = (name, indexes, preheader) => { const value = M.create('Recette cadre', indexes); const lead = value.blocks.find(b => b.component === 'mail-00');
+        if (lead && preheader) lead.values.f0 = preheader;
+        return {name, blocks: indexes.length, lead: lead ? lead.values.f0.replace(/\n/g, ' ') : null, html: R.html(value), exportHtml: R.exportHtml(value), clipboardHtml: R.clipboardHtml(value)}; };
+      return [make('départ information', ['mail-02', 'mail-05', 'mail-08', 'mail-19', 'mail-40', 'mail-47', 'mail-49'].map(id)), make('les 52 composants', Array.from({length: 52}, (_, index) => index)), make('mail-05 seul', [id('mail-05')]),
+        // Saisie sur deux lignes, avec les caractères qui fermeraient un commentaire ou ouvriraient une balise.
+        make('pré-en-tête sur deux lignes', [id('mail-00'), id('mail-05'), id('mail-43')], 'Édition\nnovembre & <b> -->')];
     });
     const display = await browser.newPage();
-    for (const {name, blocks, html, ...outputs} of documents) {
+    for (const {name, blocks, lead: expectedLead, html, ...outputs} of documents) {
+      // Couleur que l’aperçu donne à chaque lien, en mode clair : celle que la copie doit écrire en ligne.
+      await display.setContent(html); const preview = await display.evaluate(inspect);
       assert(!html.includes('[if mso]'), `${name} : l’aperçu ne porte pas de tableau réservé à Word`);
       // Le téléchargement n’a pas été essayé dans Outlook : il ne reçoit pas ce traitement.
       assert(!outputs.exportHtml.includes('[if mso]'), `${name} : l’export ne porte pas de tableau réservé à Word`); delete outputs.exportHtml;
@@ -43,8 +50,10 @@ test('commentaires dépliés, le courriel copié est un seul tableau, sans table
         await display.setContent(markup); const browserView = await display.evaluate(inspect);
         await display.setContent(asWord(markup)); const word = await display.evaluate(inspect);
         assert.equal(word.siblings, 0, `${label} : tableaux frères restants pour Word`);
-        if (browserView.roots > 1) { assert.equal(word.roots, 1, `${label} : un seul tableau racine pour Word`); assert.equal(word.rows, browserView.roots, `${label} : une ligne par bloc`); }
-        else assert.equal(markup.includes('[if mso]><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="620"'), false, `${label} : pas de cadre pour un seul bloc`);
+        if (browserView.roots > 1) { assert.equal(word.roots, 1, `${label} : un seul tableau racine pour Word`); assert.equal(word.rows, browserView.roots, `${label} : une ligne par bloc`);
+          // Word ignore margin:auto : c’est ce tableau qui centre le courriel dans la fenêtre du message.
+          assert.equal(word.rootAlign, 'center', `${label} : tableau enveloppant centré`); }
+        else assert.equal(/\[if mso\]><table [^>]*width="620"/.test(markup), false, `${label} : pas de cadre pour un seul bloc`);
         assert(word.auto > 0 && word.centred === word.auto, `${label} : ${word.centred} tableau(x) en bloc centré sur ${word.auto}`);
         // RGAA 10.1.2 : aucun attribut de présentation dans le DOM que lisent les navigateurs.
         assert.equal(browserView.aligned, 0, `${label} : attribut align dans le DOM`); assert.equal(await display.evaluate(() => document.querySelectorAll('[align]').length), word.auto + word.joined, `${label} : seuls les éléments réservés à Word portent align`);
@@ -57,9 +66,10 @@ test('commentaires dépliés, le courriel copié est un seul tableau, sans table
         assert.equal(opened, closed, `${label} : ${opened} ouverture(s), ${closed} fermeture(s)`); assert(opened > 0 || browserView.roots === 1, label);
         // Word colore de son bleu un lien sans couleur en ligne.
         assert.equal(word.uncoloured, 0, `${label} : ${word.uncoloured} lien(s) sans couleur en ligne sur ${word.links}`);
+        assert.deepEqual(browserView.inline, preview.computed, `${label} : chaque lien porte en ligne la couleur que lui donne l’aperçu`);
         // Pré-en-tête : pour Word, une seule copie, à un pixel et en blanc ; pour les navigateurs, l’original masqué.
-        if (name === 'les 52 composants') { assert.equal(word.preheader.length, 1, label); assert.deepEqual([word.preheader[0].size, word.preheader[0].colour, word.preheader[0].hidden], ['1px', 'rgb(255, 255, 255)', false], label);
-          assert.equal(browserView.preheader.length, 1, label); assert(browserView.preheader[0].hidden, label); assert.equal(word.preheader[0].text, browserView.preheader[0].text, `${label} : même texte de pré-en-tête`); }
+        if (expectedLead !== null) { assert.equal(word.preheader.length, 1, label); assert.equal(word.preheader[0].text, expectedLead, `${label} : texte du pré-en-tête, lignes séparées par une espace`); assert.deepEqual([word.preheader[0].size, word.preheader[0].colour, word.preheader[0].hidden], ['1px', 'rgb(255, 255, 255)', false], label);
+          assert.equal(browserView.preheader.length, 1, label); assert(browserView.preheader[0].hidden, label); }
         // Word ignore « inherit » sur un titre : sa taille est écrite en clair.
         assert.deepEqual(word.headings.filter(h => !/^\d+px$/.test(h.size) || !/^\d+px$/.test(h.line)), [], `${label} : titre sans taille explicite`);
       }

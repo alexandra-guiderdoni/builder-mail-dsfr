@@ -34,11 +34,13 @@ test('la ligne de la variante sombre du logo est encadrée par un commentaire co
       assert.equal(found.light.length, found.dark.length, name);
       for (const logo of found.dark) assert.deepEqual(logo, {before: START, after: END, cells: 1}, `${name} : ligne sombre mal encadrée`);
       for (const logo of found.light) assert(logo.before !== START && logo.after !== END, `${name} : la variante claire ne doit pas être exclue pour Outlook`);
-      // Rien d’autre n’est exclu pour Word : autant d’ouvertures et de fermetures que de variantes sombres.
-      assert.equal(found.comments.filter(data => data === START).length, found.dark.length, `${name} : ouvertures`);
-      assert.equal(found.comments.filter(data => data === END).length, found.dark.length, `${name} : fermetures`);
-      assert.equal(html.split(RAW_START).length - 1, found.dark.length, `${name} : écriture littérale de l’ouverture`);
-      assert.equal(html.split(RAW_END).length - 1, found.dark.length, `${name} : écriture littérale de la fermeture`);
+      // Rien d’autre n’est exclu pour Word : autant d’ouvertures et de fermetures que de variantes sombres. Seule la
+      // copie exclut en plus le pré-en-tête masqué, que Word afficherait en clair (#257).
+      const excluded = found.dark.length + (name === 'clipboardHtml' ? 1 : 0);
+      assert.equal(found.comments.filter(data => data === START).length, excluded, `${name} : ouvertures`);
+      assert.equal(found.comments.filter(data => data === END).length, excluded, `${name} : fermetures`);
+      assert.equal(html.split(RAW_START).length - 1, excluded, `${name} : écriture littérale de l’ouverture`);
+      assert.equal(html.split(RAW_END).length - 1, excluded, `${name} : écriture littérale de la fermeture`);
     }
   } finally { await browser.close(); }
 });

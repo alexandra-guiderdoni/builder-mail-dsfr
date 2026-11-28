@@ -164,8 +164,10 @@ test('l’export téléchargé tient sans styles de tête et garde son rendu ave
             }
           }
         }
-        // Témoin : la forme copiée, alignée et dimensionnée autrement, doit être refusée par la comparaison.
-        const copy = await page.evaluate(() => MailBuilder.Render.clipboardHtml(MailBuilder.Model.create('Témoin', [19])));
+        // Témoin : une forme alignée à gauche doit être refusée par la comparaison. Depuis #257 la copie est centrée
+        // comme l’aperçu : le témoin lui retire ce centrage.
+        const centred = await page.evaluate(() => MailBuilder.Render.clipboardHtml(MailBuilder.Model.create('Témoin', [19])));
+        const copy = centred.replace(/margin:0 auto;inline-size/g, 'margin:0;inline-size'); assert.notEqual(copy, centred, `${engine} : témoin non modifié`);
         const derived = await page.evaluate(() => MailBuilder.Render.html(MailBuilder.Model.create('Témoin', [19])));
         await display.emulateMedia({colorScheme: 'light'}); await display.setViewportSize({width: 1024, height: 900});
         await display.setContent(derived); const witness = await display.screenshot({fullPage: true});
