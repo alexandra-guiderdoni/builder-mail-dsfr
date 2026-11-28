@@ -21,6 +21,16 @@ fichiers seuls ; la présente recette ne change pas les contrats de génération
    « Reprendre la newsletter ouverte ». Créer la première newsletter depuis
    cet accueil ; la liste n’apparaît qu’après un premier enregistrement. Le
    même accueil revient après « Tout effacer ».
+   Garder la fenêtre de l’atelier visible pendant un import. Cachée derrière
+   une autre fenêtre, la page ne décode plus les images : l’import reste en
+   cours et toute action répond « Attendez la fin du chargement du fichier
+   avant cette action. » Ramener la fenêtre au premier plan le termine
+   (observé sous Edge 158, Windows 11).
+   Dans un profil de navigateur neuf sur un poste où un compte est déjà
+   ouvert, le navigateur peut s’y connecter seul et bloquer la page par une
+   fenêtre de synchronisation. Ne pas y répondre à la place de l’utilisateur :
+   ouvrir l’atelier en navigation privée, qui n’y connecte aucun compte et
+   garde l’import, l’enregistrement et la copie (observé sous Edge 158).
 3. Choisir le départ natif selon le contenu inventorié, puis nommer la composition
    et son objet. Vérifier la composition active avant chaque action de portée
    globale. Une création de brouillon n’autorise ni envoi ni publication.
