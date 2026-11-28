@@ -58,6 +58,12 @@ avant d'agir ; conserver l'export complet si des données existent déjà.
   le poids distant n’est pas mesuré et la lecture hors connexion la perd.
   N’utiliser qu’une adresse publique fournie ou autorisée ; un builder
   antérieur refuse la version 2.
+  À l’import, l’inverse vaut aussi : ouvrir un fichier reçu qui porte de
+  telles références contacte leurs hébergeurs dès l’aperçu, sans demande de
+  confirmation. Celui qui a préparé le fichier peut ainsi savoir qu’il a été
+  ouvert, et quand. L’annonce d’import signale seulement des « références
+  d’images en ligne ». Avant d’importer ou de faire importer un fichier d’un
+  tiers, lire ses `remoteImages` et nommer les hébergeurs concernés.
   La variante éditoriale de `mail-31` accepte `f0` vide seulement dans les
   versions compatibles ; vérifier avec `scripts/editorial.cjs probe`.
 - `alt` : alternative utile, vide pour une image décorative selon son contexte.
