@@ -31,6 +31,7 @@ Avant la copie, l’atelier signale ce qui reste à vérifier : textes d’exemp
 
 - L’atelier n’envoie rien et ne se connecte à aucune messagerie : c’est vous qui collez et envoyez le message.
 - L’affichage dans Outlook et dans Mélissa n’est pas encore vérifié dans tous les cas. Le test envoyé à vous-même reste indispensable.
+- Dans le nouvel Outlook pour Windows (essayé en version 1.2026.1026.100), Ctrl+V remplace la taille et la police des textes par celles d’Outlook : le titre paraît plus petit. Pour garder la mise en forme de l’atelier, utilisez le bouton « Coller » d’Outlook, puis « Conserver le formatage de la source », puis « Coller malgré tout ».
 - Un courriel trop lourd peut être coupé par certaines messageries. L’atelier vous prévient et indique quoi alléger.
 
 Pour aller plus loin (modèles, identités de service, images en ligne, plusieurs fenêtres, messages d’erreur) : le [guide d’utilisation](docs/UTILISATION.md).

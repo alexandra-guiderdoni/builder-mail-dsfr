@@ -194,9 +194,13 @@
         add(table, "width:620px;margin:0;inline-size:min(100%,620px)!important;");
       }
       // WebKit ignore max-width sur une table de largeur fixe en pixels, imbriquée ou racine.
-      // min() la borne à son conteneur ; un moteur qui ignore min() garde la largeur fixe.
+      // #250 : la borne min() s’écrit dans inline-size, et la largeur fixe reste la dernière déclaration width.
+      // L’éditeur du nouvel Outlook ne garde que la dernière valeur d’une propriété répétée et retire inline-size ;
+      // son lecteur n’applique pas min(). Écrite dans width à la suite de la largeur fixe, la borne effaçait celle-ci
+      // au collage, puis se perdait à la lecture : le tableau n’avait plus de largeur.
       const width = table.style.width;
-      if (/^\d+(?:\.\d+)?px$/.test(width)) add(table, "width:min(100%," + width + ");");
+      // Sans !important : une règle de tête du gabarit garde la main, comme avec l’écriture précédente. La racine a déjà sa borne.
+      if (/^\d+(?:\.\d+)?px$/.test(width) && table.parentElement !== doc.body) add(table, "inline-size:min(100%," + width + ");");
     }
     for (const cell of doc.querySelectorAll("td")) {
       add(cell, "overflow-wrap:anywhere;word-break:break-word;max-width:100%;");
@@ -214,6 +218,19 @@
       // Les cellules vides colorées gardent l’épaisseur de leur filet décoratif.
       if (!cell.hasAttribute("data-mail-column") && !cell.hasAttribute("data-mail-gap") && (cell.textContent.trim() || cell.children.length || !cell.style.backgroundColor)) {
         remove(cell, "width");
+      }
+    }
+    // #250 : collé par Ctrl+V, Outlook ne garde un fond que sur une cellule. Le fond d’un tableau coloré est donc
+    // aussi posé sur ses cellules sans fond. Après la boucle précédente, qui lit le fond des cellules vides ; le blanc,
+    // fond par défaut d’un message, n’est pas répété. Là où les styles de tête sont lus, la cellule suit son tableau
+    // en mode sombre : elle reçoit ses classes de mode sombre si elle n’en porte aucune.
+    for (const table of doc.querySelectorAll("table")) {
+      const background = table.style.backgroundColor, dark = [...table.classList].filter(name => name.startsWith("darkmode"));
+      if (!/^rgb\(/.test(background) || background === "rgb(255, 255, 255)") continue;
+      for (const cell of table.querySelectorAll(":scope>tbody>tr>td")) {
+        if (cell.style.backgroundColor) continue;
+        add(cell, "background-color:" + background + ";");
+        if (![...cell.classList].some(name => name.startsWith("darkmode"))) cell.classList.add(...dark);
       }
     }
     for (const image of doc.images) {
