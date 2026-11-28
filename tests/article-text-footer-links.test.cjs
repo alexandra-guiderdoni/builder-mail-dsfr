@@ -34,7 +34,9 @@ test('les 52 composants gardent exactement leur HTML par défaut et le catalogue
   assert.equal(MailBuilder.catalog.components.reduce((count, c) => count + c.fields.length, 0), 178);
   const doc = M.create('Valeurs par défaut', Array.from({length: 52}, (_, i) => i));
   // #41 : seul mail-00 change (pré-en-tête masqué) ; les 51 autres composants gardent leurs octets, vérifiés un à un contre la base.
-  assert.equal(hash(R.html(doc)), '8956fd8f474fbf7a3b3d856599fe9689fc149bc40cf61110934d749916a0f75c');
+  // #255 : mail-02, mail-03, mail-47 et mail-48 gagnent chacun les deux marqueurs qui excluent pour Word la ligne du logo
+  // sombre, soit 35 octets ; les 48 autres gardent leurs octets, vérifiés un à un contre la base.
+  assert.equal(hash(R.html(doc)), '1f825652a6f46cf5f98fd0ee3259b31ad82bf6d54808b7d293d1134f64797a2a');
   for (const [index, expected] of [[31, '4eccb52993ec177c37d5a9a4d8abec71597576c8ec6c4e5dc23a8cac30a2faa1'], [50, '54609b46f1a7a3f20c5991476661f3fbaa2af26b435d73d0d96774409480a406']]) {
     assert.equal(hash(R.html(M.create('Valeurs par défaut', [index]))), expected);
   }
