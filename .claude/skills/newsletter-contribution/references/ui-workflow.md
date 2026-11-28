@@ -9,9 +9,18 @@ fichiers seuls ; la présente recette ne change pas les contrats de génération
 1. Identifier l’origine et la version effectivement ouvertes : site publié,
    serveur local ou portable. Si elles diffèrent du checkout inspecté, qualifier
    cet écart avant d’utiliser ses champs ou résultats de tests comme preuve.
+   Ouvrir l’atelier dans sa propre fenêtre ou son propre onglet : affiché à
+   l’intérieur d’une autre page, par un cadre, il ne démarre pas, ne lit
+   aucune newsletter et affiche « Atelier non démarré ». Ce refus est voulu ;
+   suivre son lien d’ouverture au lieu de chercher à le contourner.
 2. Pour une recette, utiliser une bibliothèque isolée et des données fictives.
    Pour une édition réelle, sauvegarder la bibliothèque existante et l’original
    de la composition désignée. Conserver les autres compositions.
+   Une bibliothèque isolée est un navigateur neuf : l’atelier y affiche
+   l’accueil de première visite, en étapes, sans la liste des newsletters ni
+   « Reprendre la newsletter ouverte ». Créer la première newsletter depuis
+   cet accueil ; la liste n’apparaît qu’après un premier enregistrement. Le
+   même accueil revient après « Tout effacer ».
 3. Choisir le départ natif selon le contenu inventorié, puis nommer la composition
    et son objet. Vérifier la composition active avant chaque action de portée
    globale. Une création de brouillon n’autorise ni envoi ni publication.
