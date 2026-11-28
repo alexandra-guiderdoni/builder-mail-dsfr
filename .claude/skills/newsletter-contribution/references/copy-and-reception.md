@@ -84,6 +84,11 @@ défaut de l’atelier. Le brouillon ne suffit pas : Outlook réécrit le messag
 l’envoi, relire aussi le message envoyé ou reçu. L’Outlook classique n’est pas
 couvert par ces observations.
 
+Entre « Copier le courriel » et le collage, ne rien copier d’autre : remplir le
+destinataire et l’objet par un copier-coller remplace le courriel dans le
+presse-papiers. Les saisir au clavier, ou les remplir avant la copie, puis
+relire le brouillon.
+
 Pour Mélissa/OWA, les libellés et la version de l’interface doivent être observés
 avant interaction ; ne pas inventer une procédure depuis son seul nom.
 Conserver le statut `NON VÉRIFIÉ` tant que le client cible n’est pas exercé.
