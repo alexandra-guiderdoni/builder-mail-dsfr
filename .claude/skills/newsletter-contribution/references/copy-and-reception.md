@@ -73,6 +73,17 @@ signaler cet état final au lieu de l’annuler par une restauration automatique
    l’autorisation d’envoyer. La réception n’est testée qu’après un mandat
    distinct précisant le destinataire et le message de test.
 
+Nouvel Outlook pour Windows, observé le 28 novembre 2026 (version 1.2026.1026.100) :
+deux collages donnent deux rendus, relevés sur le départ « information ». Ctrl+V
+fusionne le formatage : Outlook impose
+sa police et sa taille de texte, garde les largeurs, le gras et les fonds posés
+sur une cellule ; les liens restent affichés, leurs destinations n’ont pas été relues. « Coller », « Conserver le formatage de la source »,
+« Coller malgré tout » a gardé la mise en forme de l’atelier sur le départ « information ». Nommer la voie
+employée dans le reçu ; ne pas présenter un titre réduit par Ctrl+V comme un
+défaut de l’atelier. Le brouillon ne suffit pas : Outlook réécrit le message à
+l’envoi, relire aussi le message envoyé ou reçu. L’Outlook classique n’est pas
+couvert par ces observations.
+
 Pour Mélissa/OWA, les libellés et la version de l’interface doivent être observés
 avant interaction ; ne pas inventer une procédure depuis son seul nom.
 Conserver le statut `NON VÉRIFIÉ` tant que le client cible n’est pas exercé.

@@ -1,5 +1,14 @@
 # Historique des livraisons
 
+## 28 novembre 2026 - Courriel collé dans le nouvel Outlook : largeurs et fonds conservés (#250)
+
+- **Largeurs perdues à l’envoi :** collé dans le nouvel Outlook pour Windows puis envoyé, le courriel perdait la largeur de ses tableaux. Relu dans Outlook, son en-tête et son pied de page étaient tassés sur un tiers de la largeur, et le texte s’étalait sur tout le volet. L’atelier écrivait la largeur fixe puis une borne `min()` dans la même propriété : l’éditeur d’Outlook ne gardait que la borne, que son lecteur n’applique pas. La borne est maintenant écrite dans une propriété distincte, et la largeur fixe survit au collage.
+- **Fond du titre et des mises en avant avec Ctrl+V :** collé par Ctrl+V, un bloc coloré perdait son fond. Outlook ne garde un fond que sur une cellule : la copie le pose aussi sur les cellules du tableau coloré.
+- **Vérifié dans Outlook :** nouvel Outlook pour Windows 1.2026.1026.100, départ « information » de sept blocs, collé par Ctrl+V puis par « Conserver le formatage de la source », envoyé et relu côté destinataire.
+- **Limite restante avec Ctrl+V :** dans cette version d’Outlook, Ctrl+V remplace la taille et la police des textes par celles d’Outlook ; le titre et le chapô reviennent à la taille courante. Aucune des seize écritures essayées n’est conservée, et l’atelier n’y change rien à ce jour. Sur le départ essayé, le rendu fidèle s’obtient par « Coller », puis « Conserver le formatage de la source », puis « Coller malgré tout ».
+- **Relu par un second agent :** la relecture a relevé deux régressions de la première écriture, là où les styles de tête sont lus (largeurs sur écran étroit, fond clair resté en mode sombre). Elles sont corrigées et couvertes par `tests/copy-outlook-paste-browser.test.cjs`.
+- **Non vérifié :** l’Outlook classique et Mélissa (#13, #52) ; Firefox ; les 45 autres composants dans Outlook même ; la lecture, sur un téléphone, d’un message passé par Outlook.
+
 ## 27 novembre 2026 - Outils d’audit d’accessibilité remis en état (#243)
 
 - **Collecte et contrastes exécutables à nouveau :** `scripts/audit_browser.cjs` et `scripts/audit_contrasts.cjs` ne pouvaient plus aboutir. Ils activaient « reprendre », masqué à la première visite depuis #205, cherchaient un volet renommé, et attendaient à l’accueil une liste qui n’apparaît plus qu’après un premier enregistrement. Ils entrent maintenant dans l’éditeur comme les tests, enregistrent la newsletter avant les actions de liste, et lisent leurs textes dans `scripts/recipe_texts.json`. Rejoués : onze états collectés, puis quatre-vingts observations de contraste et cinq contrôles négatifs. L’application ne change pas.
