@@ -78,7 +78,14 @@ deux collages donnent deux rendus, relevés sur le départ « information ». Ct
 fusionne le formatage : Outlook impose
 sa police et sa taille de texte, garde les largeurs, le gras et les fonds posés
 sur une cellule ; les liens restent affichés, leurs destinations n’ont pas été relues. « Coller », « Conserver le formatage de la source »,
-« Coller malgré tout » a gardé la mise en forme de l’atelier sur le départ « information ». Nommer la voie
+« Coller malgré tout » a gardé la mise en forme de l’atelier sur le départ « information ».
+Ce comportement de Ctrl+V est un réglage du compte : « Coller », « Définir le
+collage par défaut », ligne « Coller à partir d’autres applications », d’origine
+« Fusionner la mise en forme ». Réglée sur « Conserver la mise en forme source »,
+Ctrl+V donne le rendu fidèle sans avertissement (brouillon observé, non envoyé).
+Proposer ce réglage à l’utilisateur ; ne pas le changer sans son accord.
+Ne pas conseiller d’ouvrir le HTML téléchargé pour le sélectionner et le copier :
+collé ainsi, le courriel est décalé et coupé. Nommer la voie
 employée dans le reçu ; ne pas présenter un titre réduit par Ctrl+V comme un
 défaut de l’atelier. Le brouillon ne suffit pas : Outlook réécrit le message à
 l’envoi, relire aussi le message envoyé ou reçu. L’Outlook classique n’est pas
