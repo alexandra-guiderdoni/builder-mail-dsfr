@@ -96,8 +96,11 @@ Outlook classique pour Windows, observé le 28 novembre 2026 (16.0.20625, dépar
 bouton, sans réglage ni avertissement. Depuis #255, le brouillon montre un seul
 logo Marianne en en-tête et en pied de page, sans vide ; avant, deux. « Insérer
 comme texte » n’a pas été trouvé par « Joindre un fichier », « Parcourir ce PC » :
-la fenêtre n’a qu’un bouton « Insérer ». Non observés : envoi, lecture côté
-destinataire, thème sombre, autres départs.
+la fenêtre n’a qu’un bouton « Insérer ». Depuis #257, le cadre y est continu, le contenu centré dans son cadre et le
+titre à sa taille ; avant, un blanc séparait les blocs. Écarts normaux avec
+l’aperçu : police de repli Arial si Marianne n’est pas installée, courriel
+aligné à gauche de la fenêtre. Non observés : lecture côté destinataire, thème
+sombre, autres départs.
 
 Entre « Copier le courriel » et le collage, ne rien copier d’autre : remplir le
 destinataire et l’objet par un copier-coller remplace le courriel dans le

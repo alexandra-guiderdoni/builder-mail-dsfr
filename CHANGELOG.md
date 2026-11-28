@@ -1,5 +1,16 @@
 # Historique des livraisons
 
+## 28 novembre 2026 - Outlook classique : cadre continu, contenu centré, titre à sa taille (#257)
+
+- **Cadre interrompu :** dans Outlook classique pour Windows, un espace blanc séparait chaque bloc du suivant, les filets latéraux s’arrêtaient à chaque bloc et le filet du haut de l’en-tête était détaché. Outlook classique crée un paragraphe vide entre deux tableaux qui se suivent ; il en rapportait un entre chacun des sept blocs. Pour lui seul, les tableaux qui se suivent deviennent les lignes d’un même tableau.
+- **Contenu collé au bord :** le logo, les textes et le bouton étaient plaqués contre le filet gauche, parce qu’Outlook classique ignore le centrage par marges. Chaque tableau centré est entouré, pour lui seul, d’un bloc centré ; aucun attribut de présentation n’est ajouté au HTML lu par les navigateurs.
+- **Titre trop grand :** Outlook classique donnait au titre sa propre taille, plus grande, et le faisait passer sur une ligne de plus. Sa taille est écrite en clair.
+- **Liens et pré-en-tête :** Outlook classique colorait les liens de son propre bleu et affichait en clair le pré-en-tête, dont il retire le masquage au collage. La couleur des liens est écrite sur chaque lien ; le pré-en-tête est exclu pour Outlook classique et remplacé, pour lui seul, par une copie en blanc d’un pixel, qui reste disponible pour l’aperçu du destinataire.
+- **Les 52 composants comparés un à un** à l’aperçu de l’atelier dans Outlook classique : structure, largeurs, retraits et fonds fidèles.
+- **Vérifié dans Outlook classique 16.0.20625 :** courriel copié par l’atelier puis collé, départ « information », comparé à l’aperçu de l’atelier : même cadre de 600 px, mêmes retraits, titre sur deux lignes. Seule la copie porte le correctif : le téléchargement HTML n’a pas été essayé dans Outlook.
+- **Écarts restants avec l’aperçu :** la police (Arial, la police Marianne n’étant pas installée sur le poste d’essai), quelques pixels d’espacement vertical, et les puces des listes, plus petites et plus décalées. Le courriel reste aligné à gauche de la fenêtre du message.
+- **Non vérifié :** nouvel Outlook et Gmail après ce correctif, lecture d’un message reçu dans Outlook classique, thème sombre, les 45 autres composants dans Outlook même, Mélissa.
+
 ## 28 novembre 2026 - Outlook classique : un seul logo Marianne (#255)
 
 - **Logo en double :** dans Outlook classique pour Windows, le logo Marianne apparaissait deux fois dans l’en-tête et le pied de page, avec un vide en dessous. Le courriel porte deux variantes du logo, pour fond clair et pour fond sombre ; Outlook classique ignorait le masquage de la seconde. Sa ligne est maintenant exclue pour Outlook classique seul.
