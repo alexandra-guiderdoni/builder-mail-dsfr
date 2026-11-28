@@ -10,11 +10,11 @@ La dernière version applicative publiée est `eed1667` (14 novembre). Les tests
 
 ## Feuille de route
 
-Quatre tickets sont ouverts au 18 novembre.
+Trois tickets sont ouverts au 28 novembre.
 
 | Chantier | Prochaine étape | Suite |
 | --- | --- | --- |
-| Accueil de première visite | [#206](https://github.com/alexandra-guiderdoni/builder-mail-dsfr/issues/206) est en attente. Le parcours testable [#205](https://github.com/alexandra-guiderdoni/builder-mail-dsfr/issues/205) est livré. Alex doit relire le [protocole](protocole-test-206.md) et recruter 3 à 5 utilisateurs. | [#207](https://github.com/alexandra-guiderdoni/builder-mail-dsfr/issues/207) prévoit de finaliser l’accueil après le test et le traitement des blocages critiques. |
+| Accueil de première visite | [#206](https://github.com/alexandra-guiderdoni/builder-mail-dsfr/issues/206) est en attente. Le parcours testable [#205](https://github.com/alexandra-guiderdoni/builder-mail-dsfr/issues/205) est livré. Alex doit relire le [protocole](protocole-test-206.md) et recruter 3 à 5 utilisateurs. | [#207](https://github.com/alexandra-guiderdoni/builder-mail-dsfr/issues/207), la réalisation de l’accueil, est close depuis le 28 novembre sans attendre ce test. Un blocage critique relevé par le test fera l’objet d’une nouvelle issue. |
 | Messageries | [#13](https://github.com/alexandra-guiderdoni/builder-mail-dsfr/issues/13) est reporté. La réception du courriel et des images dans Outlook et Mélissa doit être vérifiée sur le poste cible par un opérateur habilité. | [#52](https://github.com/alexandra-guiderdoni/builder-mail-dsfr/issues/52), également reporté, dépend de #13 pour qualifier le rendu dans Outlook classique sous Windows. |
 
 L’accès et l’installation depuis le parc, les essais avec le lecteur d’écran retenu sur Windows et la qualification RGAA complète restent à vérifier.
