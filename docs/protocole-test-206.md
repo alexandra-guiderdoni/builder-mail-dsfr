@@ -50,7 +50,7 @@ Le test relève aussi les mots mal compris. Il ne produit pas de score global.
 | 4 | L’animateur fait fermer complètement le navigateur. « Le lendemain, vous reprenez votre annonce. » | **Réelle**, dans le même profil | Le testeur rouvre le fichier et retrouve sa newsletter. |
 | 5 | L’animateur fait « Tout effacer » devant le testeur. « Votre poste a été réinitialisé. Retrouvez votre annonce. » | **Réelle**, la perte étant **simulée** par l’animateur | La newsletter est restaurée depuis le fichier de la tâche 3, ou depuis le fichier de secours si la tâche 3 a échoué (à noter). |
 
-L’installation réelle de la version web sur un poste du parc est hors de ce test. Elle reste une qualification technique distincte (#207).
+L’installation réelle de la version web sur un poste du parc est hors de ce test. Elle reste une qualification technique distincte, non confirmée à la clôture de #207.
 
 ## Questions finales
 
@@ -76,7 +76,7 @@ Réponses aux questions finales :
 
 Un blocage critique empêche d’accomplir une tâche sans aide.
 
-Avant le démarrage de #207, chaque blocage critique est :
+#207 a été close le 28 novembre 2026 sans attendre ce test. Chaque blocage critique relevé fait donc l’objet d’une nouvelle issue, où il est :
 - soit corrigé sur la branche, puis contre-vérifié sur la tâche concernée avec un nouveau testeur ou le même ;
 - soit arbitré explicitement par Alex.
 
