@@ -1,5 +1,13 @@
 # Historique des livraisons
 
+## 28 novembre 2026 - Outlook classique : un seul logo Marianne (#255)
+
+- **Logo en double :** dans Outlook classique pour Windows, le logo Marianne apparaissait deux fois dans l’en-tête et le pied de page, avec un vide en dessous. Le courriel porte deux variantes du logo, pour fond clair et pour fond sombre ; Outlook classique ignorait le masquage de la seconde. Sa ligne est maintenant exclue pour Outlook classique seul.
+- **Vérifié dans Outlook classique 16.0.20625 :** courriel copié par l’atelier puis collé par Ctrl+V, départ « information » : un seul logo dans l’en-tête et dans le pied de page, sans vide. Sur ce départ, le collage a gardé largeurs, bandeau du titre, grand titre et bouton, sans réglage ni avertissement.
+- **Comment la cause a été établie :** neuf écritures de masquage collées par Ctrl+V dans Outlook classique 16.0.20625. Sur ces neuf, il retire `display:none` comme `mso-hide:all`, et seul un commentaire conditionnel masque l’image.
+- **Non vérifié après correction :** un message composé dans le nouvel Outlook puis lu dans Outlook classique. Le logo y était aussi en double avant ce correctif ; ce parcours n’a pas été rejoué, et rien n’établit que le nouvel Outlook conserve le commentaire.
+- **Non vérifié :** envoi depuis Outlook classique et lecture côté destinataire, thème sombre d’Outlook classique, Mélissa, les autres composants à logo (`mail-03`, `mail-48`) dans Outlook même. « Insérer comme texte » : non trouvé dans la fenêtre « Insérer un fichier » ouverte par « Joindre un fichier », « Parcourir ce PC », qui n’a qu’un bouton « Insérer » ; aucune autre voie essayée.
+
 ## 28 novembre 2026 - Courriel collé dans le nouvel Outlook : largeurs et fonds conservés (#250)
 
 - **Largeurs perdues à l’envoi :** collé dans le nouvel Outlook pour Windows puis envoyé, le courriel perdait la largeur de ses tableaux. Relu dans Outlook, son en-tête et son pied de page étaient tassés sur un tiers de la largeur, et le texte s’étalait sur tout le volet. L’atelier écrivait la largeur fixe puis une borne `min()` dans la même propriété : l’éditeur d’Outlook ne gardait que la borne, que son lecteur n’applique pas. La borne est maintenant écrite dans une propriété distincte, et la largeur fixe survit au collage.

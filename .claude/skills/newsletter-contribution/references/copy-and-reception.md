@@ -91,6 +91,14 @@ défaut de l’atelier. Le brouillon ne suffit pas : Outlook réécrit le messag
 l’envoi, relire aussi le message envoyé ou reçu. L’Outlook classique n’est pas
 couvert par ces observations.
 
+Outlook classique pour Windows, observé le 28 novembre 2026 (16.0.20625, départ
+« information ») : Ctrl+V a gardé largeurs, bandeau du titre, grand titre et
+bouton, sans réglage ni avertissement. Depuis #255, le brouillon montre un seul
+logo Marianne en en-tête et en pied de page, sans vide ; avant, deux. « Insérer
+comme texte » n’a pas été trouvé par « Joindre un fichier », « Parcourir ce PC » :
+la fenêtre n’a qu’un bouton « Insérer ». Non observés : envoi, lecture côté
+destinataire, thème sombre, autres départs.
+
 Entre « Copier le courriel » et le collage, ne rien copier d’autre : remplir le
 destinataire et l’objet par un copier-coller remplace le courriel dans le
 presse-papiers. Les saisir au clavier, ou les remplir avant la copie, puis

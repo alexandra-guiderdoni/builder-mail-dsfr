@@ -293,6 +293,36 @@ def native_columns(root, index):
             )
 
 
+NOT_WORD_START, NOT_WORD_END = "<!--[if !mso]><!-->", "<!--<![endif]-->"
+
+
+def hide_dark_variant_for_word(root):
+    # #255 : le moteur Word d’Outlook classique affichait les deux variantes du logo, claire et sombre. Au collage,
+    # il retire display:none comme mso-hide:all ; il ne respecte qu’un commentaire conditionnel (neuf écritures
+    # essayées le 28 novembre 2026, Outlook 16.0.20625). La ligne de la variante sombre est donc exclue pour lui
+    # seul : les autres moteurs lisent ces deux commentaires comme tels et gardent la ligne.
+    rows = []
+    for node in root.elements():
+        if node.tag != "td" or "hide-white" not in (node.attrs.get("class") or "").split():
+            continue
+        row = node.parent
+        cells = [c for c in row.children if isinstance(c, Element)] if row is not None else []
+        if row is None or row.tag != "tr" or len(cells) != 1 or row.parent is None:
+            raise ValueError("Variante sombre du logo hors d’une ligne à cellule unique.")
+        # Toute la ligne disparaît pour Word : la cellule ne doit porter que l’image. Et la ligne ne doit pas ouvrir
+        # son tableau, où le parseur HTML séparerait les deux commentaires.
+        content = [c for c in node.children if isinstance(c, Element) or c.strip()]
+        if len(content) != 1 or not isinstance(content[0], Element) or content[0].tag != "img":
+            raise ValueError("La cellule de la variante sombre du logo doit contenir la seule image.")
+        if next(c for c in row.parent.children if isinstance(c, Element)) is row:
+            raise ValueError("La ligne de la variante sombre du logo ne doit pas être la première de son tableau.")
+        rows.append(row)
+    for row in rows:
+        siblings = row.parent.children
+        position = next(i for i, child in enumerate(siblings) if child is row)
+        siblings[position : position + 1] = [NOT_WORD_START, row, NOT_WORD_END]
+
+
 def css_template(index, source):
     root = Fragment(source).root
     native_columns(root, index)
@@ -382,4 +412,5 @@ def css_template(index, source):
     }
     if normalized != expected.get(index, []):
         raise ValueError(f"Signature HTML mail non qualifiée dans mail-{index:02}.")
+    hide_dark_variant_for_word(root)
     return root.source()
