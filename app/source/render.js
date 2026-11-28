@@ -183,6 +183,23 @@
       preheader.before(doc.createComment("[if !mso]><!")); preheader.after(doc.createComment("<![endif]"));
       preheader.nextSibling.after(comment('<div style="font-size:1px;line-height:1px;color:#ffffff;mso-line-height-rule:exactly;">' + text + "</div>"));
     }
+    // Word donne à une liste son propre retrait, 48 px, et ignore celui de l’atelier : les puces étaient décalées. Il
+    // lit seul une ouverture de liste dont la marge ramène ce retrait à celui de l’aperçu ; les autres moteurs gardent
+    // l’ouverture d’origine. Une marge négative en clair serait retirée par les messageries web.
+    for (const list of doc.querySelectorAll("ul")) {
+      // Retrait en pixels seulement : une autre unité n’a pas été essayée dans Word.
+      if (list.closest("li") || !/^\d+(\.\d+)?px$/.test(list.style.paddingLeft)) continue;
+      const indent = Number.parseFloat(list.style.paddingLeft);
+      list.before(comment('<ul style="margin:0 0 0 ' + (indent - 48) + 'px;">'), doc.createComment("[if !mso]><!")); list.prepend(doc.createComment("<![endif]"));
+    }
+    // Word ignore la marge d’une image : le logo de l’opérateur touchait le logo Marianne. Elle est reportée sur sa
+    // cellule par une propriété que Word lit seul.
+    for (const image of doc.querySelectorAll("td > img")) {
+      // Marges en pixels, cellule sans retrait propre : seul ce cas a été essayé dans Word.
+      const cell = image.parentElement, style = cell.getAttribute("style") || "", pixels = value => /^\d+(\.\d+)?px$/.test(value) ? Number.parseFloat(value) : 0;
+      const left = pixels(image.style.marginLeft), top = pixels(image.style.marginTop), bare = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].every(side => !(Number.parseFloat(cell.style[side]) > 0));
+      if ((left > 0 || top > 0) && bare && !/mso-padding-alt/i.test(style)) cell.setAttribute("style", style + ";mso-padding-alt:" + top + "px 0 0 " + left + "px;");
+    }
   }
   function exportHtml(value) {
     const doc = new DOMParser().parseFromString(html(value), "text/html");

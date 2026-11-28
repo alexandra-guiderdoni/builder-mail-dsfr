@@ -28,15 +28,16 @@ test('la ligne de la variante sombre du logo est encadrée par un commentaire co
         const neighbour = (node, direction) => { let n = node[direction]; while (n && n.nodeType === 3 && !n.data.trim()) n = n[direction]; return n && n.nodeType === 8 ? n.data : (n ? '#' + n.nodeName : ''); };
         const describe = image => { const row = image.closest('tr'); return {before: neighbour(row, 'previousSibling'), after: neighbour(row, 'nextSibling'), cells: row.children.length}; };
         const comments = []; const walker = doc.createTreeWalker(doc, NodeFilter.SHOW_COMMENT); while (walker.nextNode()) comments.push(walker.currentNode.data);
-        return {dark: [...doc.querySelectorAll('img.hide-white')].map(describe), light: [...doc.querySelectorAll('img.hide-black')].map(describe), comments};
+        return {lists: [...doc.querySelectorAll('ul')].filter(u => !u.closest('li')).length, dark: [...doc.querySelectorAll('img.hide-white')].map(describe), light: [...doc.querySelectorAll('img.hide-black')].map(describe), comments};
       }, html);
       assert(found.dark.length >= 4, `${name} : ${found.dark.length} variante(s) sombre(s)`);
       assert.equal(found.light.length, found.dark.length, name);
       for (const logo of found.dark) assert.deepEqual(logo, {before: START, after: END, cells: 1}, `${name} : ligne sombre mal encadrée`);
       for (const logo of found.light) assert(logo.before !== START && logo.after !== END, `${name} : la variante claire ne doit pas être exclue pour Outlook`);
       // Rien d’autre n’est exclu pour Word : autant d’ouvertures et de fermetures que de variantes sombres. Seule la
-      // copie exclut en plus le pré-en-tête masqué, que Word afficherait en clair (#257).
-      const excluded = found.dark.length + (name === 'clipboardHtml' ? 1 : 0);
+      // copie exclut en plus le pré-en-tête masqué, que Word afficherait en clair, et l’ouverture de chaque liste,
+      // que Word lit dans une écriture à lui (#257).
+      const excluded = found.dark.length + (name === 'clipboardHtml' ? 1 + found.lists : 0);
       assert.equal(found.comments.filter(data => data === START).length, excluded, `${name} : ouvertures`);
       assert.equal(found.comments.filter(data => data === END).length, excluded, `${name} : fermetures`);
       assert.equal(html.split(RAW_START).length - 1, excluded, `${name} : écriture littérale de l’ouverture`);

@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- PDG-LARGE-FILE-JUSTIFICATION: page autonome générée ; parseur, moteur et ressources incorporés depuis les sources séparées. -->
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-R2oquwKV5hf03zPUnh8vDwhcWKNCwtq6h/TB4DZzfhg=' 'sha256-XrwUu91C0/LKZ3OdcVwxEp4fQtK6N5RikBjByMZMGqQ=';style-src 'unsafe-inline';img-src data: blob:;frame-src blob:;base-uri 'none';form-action 'none';connect-src 'none';worker-src 'none'"><title>Collecte SNUM · Convertisseur de courriels</title><style>:root { color-scheme:light; font:100%/1.5 Arial,Helvetica,sans-serif; color:#161616; background:#f6f6f6; }
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-R2oquwKV5hf03zPUnh8vDwhcWKNCwtq6h/TB4DZzfhg=' 'sha256-QNfN0u42PDHx6bt7YqIlJW6Kid7exIZpQ+DaZHis43Y=';style-src 'unsafe-inline';img-src data: blob:;frame-src blob:;base-uri 'none';form-action 'none';connect-src 'none';worker-src 'none'"><title>Collecte SNUM · Convertisseur de courriels</title><style>:root { color-scheme:light; font:100%/1.5 Arial,Helvetica,sans-serif; color:#161616; background:#f6f6f6; }
 * { box-sizing:border-box; } body { margin:0; } button,input,select,textarea { font:inherit; }
 header { display:flex; justify-content:space-between; gap:24px; background:#fff; border-top:6px solid #000091; border-bottom:1px solid #ddd; padding:24px 3vw; }
 h1 { margin:0 0 8px; color:#000091; font-size:1.9rem; line-height:1.25; } h2 { font-size:1.25rem; margin:0 0 18px; } h3 { font-size:1.15rem; margin:0 0 8px; }
@@ -467,6 +467,23 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
       const text = flat.textContent.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/-/g, "&#45;");
       preheader.before(doc.createComment("[if !mso]><!")); preheader.after(doc.createComment("<![endif]"));
       preheader.nextSibling.after(comment('<div style="font-size:1px;line-height:1px;color:#ffffff;mso-line-height-rule:exactly;">' + text + "</div>"));
+    }
+    // Word donne à une liste son propre retrait, 48 px, et ignore celui de l’atelier : les puces étaient décalées. Il
+    // lit seul une ouverture de liste dont la marge ramène ce retrait à celui de l’aperçu ; les autres moteurs gardent
+    // l’ouverture d’origine. Une marge négative en clair serait retirée par les messageries web.
+    for (const list of doc.querySelectorAll("ul")) {
+      // Retrait en pixels seulement : une autre unité n’a pas été essayée dans Word.
+      if (list.closest("li") || !/^\d+(\.\d+)?px$/.test(list.style.paddingLeft)) continue;
+      const indent = Number.parseFloat(list.style.paddingLeft);
+      list.before(comment('<ul style="margin:0 0 0 ' + (indent - 48) + 'px;">'), doc.createComment("[if !mso]><!")); list.prepend(doc.createComment("<![endif]"));
+    }
+    // Word ignore la marge d’une image : le logo de l’opérateur touchait le logo Marianne. Elle est reportée sur sa
+    // cellule par une propriété que Word lit seul.
+    for (const image of doc.querySelectorAll("td > img")) {
+      // Marges en pixels, cellule sans retrait propre : seul ce cas a été essayé dans Word.
+      const cell = image.parentElement, style = cell.getAttribute("style") || "", pixels = value => /^\d+(\.\d+)?px$/.test(value) ? Number.parseFloat(value) : 0;
+      const left = pixels(image.style.marginLeft), top = pixels(image.style.marginTop), bare = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].every(side => !(Number.parseFloat(cell.style[side]) > 0));
+      if ((left > 0 || top > 0) && bare && !/mso-padding-alt/i.test(style)) cell.setAttribute("style", style + ";mso-padding-alt:" + top + "px 0 0 " + left + "px;");
     }
   }
   function exportHtml(value) {

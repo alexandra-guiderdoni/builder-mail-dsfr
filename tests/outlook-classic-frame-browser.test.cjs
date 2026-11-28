@@ -20,6 +20,8 @@ const inspect = () => {
     uncoloured: [...document.querySelectorAll('a[href]')].filter(a => !a.style.color).length, links: document.querySelectorAll('a[href]').length,
     inline: [...document.querySelectorAll('a[href]')].map(a => a.style.color), computed: [...document.querySelectorAll('a[href]')].map(a => getComputedStyle(a).color), rootAlign: roots[0] ? roots[0].getAttribute('align') : null,
     preheader: [...document.body.children].filter(e => e.tagName === 'DIV' && !e.hasAttribute('align')).map(e => ({text: e.textContent, size: e.style.fontSize, colour: e.style.color, hidden: e.style.display === 'none'})),
+    lists: [...document.querySelectorAll('ul')].filter(u => !u.closest('li')).map(u => ({margin: u.style.marginLeft, pad: u.style.paddingLeft, items: u.children.length})),
+    spaced: [...document.querySelectorAll('td > img')].filter(i => parseFloat(i.style.marginLeft) > 0 || parseFloat(i.style.marginTop) > 0).map(i => ({cell: i.parentElement.getAttribute('style'), top: parseFloat(i.style.marginTop) || 0, left: parseFloat(i.style.marginLeft) || 0})),
     aligned: document.querySelectorAll('[align]').length, joined: document.querySelectorAll('table[align=center]').length, headings: [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(h => ({size: h.style.fontSize, line: h.style.lineHeight})), text: document.body.innerText.replace(/\s+/g, ' ').trim()};
 };
 
@@ -70,6 +72,16 @@ test('commentaires dépliés, le courriel copié est un seul tableau, sans table
         // Pré-en-tête : pour Word, une seule copie, à un pixel et en blanc ; pour les navigateurs, l’original masqué.
         if (expectedLead !== null) { assert.equal(word.preheader.length, 1, label); assert.equal(word.preheader[0].text, expectedLead, `${label} : texte du pré-en-tête, lignes séparées par une espace`); assert.deepEqual([word.preheader[0].size, word.preheader[0].colour, word.preheader[0].hidden], ['1px', 'rgb(255, 255, 255)', false], label);
           assert.equal(browserView.preheader.length, 1, label); assert(browserView.preheader[0].hidden, label); }
+        // Word donne à une liste son propre retrait, 48 px, et ignore celui de l’atelier : la liste qu’il lit seul le
+        // ramène au retrait de l’aperçu. Les autres moteurs gardent la liste d’origine, intacte.
+        assert.equal(word.lists.length, browserView.lists.length, `${label} : autant de listes pour Word`);
+        browserView.lists.forEach((list, index) => { assert.equal(word.lists[index].items, list.items, `${label} : éléments de la liste ${index}`);
+          assert.equal(word.lists[index].margin, (parseFloat(list.pad) - 48) + 'px', `${label} : retrait de la liste ${index} pour Word`); assert.equal(list.margin, '0px', `${label} : liste d’origine modifiée`); });
+        // Word ignore la marge d’une image : elle est reportée, pour lui seul, sur sa cellule.
+        for (const image of browserView.spaced) assert(image.cell.includes(`;mso-padding-alt:${image.top}px 0 0 ${image.left}px;`), `${label} : la cellule ne reprend pas la marge ${image.top}px, ${image.left}px de l’image`);
+        // Le catalogue porte cinq listes et deux logos d’opérateur ; l’aperçu en montre autant.
+        assert.deepEqual([browserView.lists.length, browserView.spaced.length], [preview.lists.length, preview.spaced.length], `${label} : listes et images à marge de l’aperçu`);
+        if (name === 'les 52 composants') assert.deepEqual([browserView.lists.length, browserView.spaced.length], [5, 2], label);
         // Word ignore « inherit » sur un titre : sa taille est écrite en clair.
         assert.deepEqual(word.headings.filter(h => !/^\d+px$/.test(h.size) || !/^\d+px$/.test(h.line)), [], `${label} : titre sans taille explicite`);
       }
