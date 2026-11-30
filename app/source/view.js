@@ -81,7 +81,7 @@
   }
   // L’aide décrit la même destination DOM que l’ajout, avant que A.selected désigne le nouveau bloc.
   function catalogueAddHelp() {
-    const select = get("catalogue"), component = A.CatalogueSearch.entries(A.catalog.components).find(c => c.id === select.value);
+    const select = get("catalogue"), component = select.value === A.Model.textArticle ? {label: "Article sans image"} : A.catalog.components.find(c => c.id === select.value);
     const blocks = A.doc().blocks, active = get("block-list").querySelector('[aria-pressed="true"]')?.dataset.select;
     const index = blocks.findIndex(b => b.id === active);
     const choice = component ? `Composant choisi : « ${component.label} ».` : select.options.length ? "Choisissez un composant dans la liste." : "Aucun composant ne correspond à la recherche.";

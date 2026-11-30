@@ -149,7 +149,7 @@ node scripts/recipe_page_flow_firefox.mjs
 
 Ces recettes sont hors de `npm test` et de la CI. Les textes de l’atelier qu’elles attendent (état de sauvegarde, intitulés des volets, annonces) sont réunis dans `scripts/recipe_texts.json` ; `tests/recipe-texts.test.cjs`, lui dans `npm test`, échoue dès que l’un d’eux quitte `app/source`, qu’une recette en recopie un en dur ou qu’elle active « reprendre » sans vérifier qu’il est visible. Un changement de vocabulaire de l’interface se reporte donc dans ce fichier. Ce contrat ne remplace pas l’exécution : relancer les recettes après un changement de parcours.
 
-La recette de mise en page refuse un répertoire de sortie non vide avant toute écriture et prend la racine du dépôt à l’emplacement du script. Elle vérifie les 52 options et leurs 9 groupes : taille native 61 en vue large, 1 jusqu’à 575 px. Elle exerce 390, 1024 et 1280 px, puis la navigation dans la liste en vue large, sur les variantes portable et web, ainsi que le zoom natif à 200 %.
+La recette de mise en page refuse un répertoire de sortie non vide avant toute écriture et prend la racine du dépôt à l’emplacement du script. Elle vérifie les 53 options (52 composants et le raccourci « Article sans image ») et leurs 9 groupes : taille native 62 en vue large, 1 jusqu’à 575 px. Elle exerce 390, 1024 et 1280 px, puis la navigation dans la liste en vue large, sur les variantes portable et web, ainsi que le zoom natif à 200 %.
 
 Pour éprouver sur le Mac l’installation réelle dans un profil Chromium isolé :
 

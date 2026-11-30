@@ -2,7 +2,7 @@
 
 ## 30 novembre 2026 - « Article sans image » dans la liste des composants
 
-- **Article introuvable :** un utilisateur ne trouvait pas « Article sans image » dans la liste des composants et dupliquait celui de l’exemple. Il n’existait qu’après « Retirer l’image » sur un article avec vignette. La liste le propose maintenant, juste après « Article avec vignette et lien », dans la même famille ; la recherche le trouve par « sans image » ou « texte seul ». Il ajoute ce même article, image déjà retirée, avec son aperçu sans vignette.
+- **Article introuvable :** un utilisateur ne trouvait pas « Article sans image » dans la liste des composants et dupliquait celui de l’exemple. Il manquait dans la liste : on l’obtenait par « Retirer l’image » sur un article avec vignette, ou en dupliquant un article des exemples. La liste le propose maintenant, juste après « Article avec vignette et lien », dans la même famille ; la recherche le trouve par « sans image » ou « texte seul ». Il ajoute ce même article, image déjà retirée, avec son aperçu sans vignette.
 - **Catalogue inchangé :** les 52 composants, leur HTML et le format des compositions ne changent pas. La liste a 53 lignes ; les compteurs restent sur 52, le raccourci comptant comme l’article qu’il crée.
 
 ## 28 novembre 2026 - Outlook classique : cadre continu, contenu et courriel centrés, titre à sa taille (#257)
