@@ -27,10 +27,11 @@ test('la copie donne au logo et aux images de largeur fixe leur hauteur proporti
   const {browser, page} = await workshop();
   try {
     const images = await page.evaluate(async () => {
-      const M = MailBuilder.Model, R = MailBuilder.Render, natural = {}, out = [];
+      const M = MailBuilder.Model, R = MailBuilder.Render, natural = {}, out = [], counts = [];
       const read = html => [...new DOMParser().parseFromString(html, 'text/html').images].filter(image => (image.getAttribute('src') || '').startsWith('data:image/'));
       for (const [index, component] of MailBuilder.catalog.components.entries()) {
         const value = M.create('Recette hauteur', [index]), before = read(R.html(value)), after = read(R.clipboardHtml(value));
+        if (before.length || after.length) counts.push([component.id, before.length, after.length]);
         for (const [position, image] of after.entries()) {
           const src = image.getAttribute('src');
           if (!natural[src]) { const probe = new Image(); probe.src = src; await probe.decode(); natural[src] = [probe.naturalWidth, probe.naturalHeight]; }
@@ -38,17 +39,20 @@ test('la copie donne au logo et aux images de largeur fixe leur hauteur proporti
             auto: image.style.width === 'auto', natural: natural[src], logo: image.matches('.hide-black,.hide-white')});
         }
       }
-      return out;
+      return {out, counts};
     });
-    const logos = images.filter(image => image.logo);
+    // Chaque composant garde, dans la copie, autant d’images incorporées que dans le rendu : 24 au total.
+    for (const [component, before, after] of images.counts) assert.equal(after, before, `${component} : images avant et après copie`);
+    assert.equal(images.counts.reduce((sum, [, before]) => sum + before, 0), 24, 'images incorporées du catalogue');
+    const logos = images.out.filter(image => image.logo);
     assert(logos.length >= 8, `${logos.length} variante(s) du logo`);
     // Le logo par défaut : 76 pixels de large, 66 de haut, et non les 88 que Word déduisait de la densité du fichier.
     for (const logo of logos) assert.deepEqual([logo.width, logo.height, logo.original], ['76', '66', null], `${logo.component} : logo Marianne`);
-    const fluid = images.filter(image => FLUID.includes(image.component) || image.auto);
+    const fluid = images.out.filter(image => FLUID.includes(image.component) || image.auto);
     assert(fluid.length >= 11, `${fluid.length} image(s) fluide(s)`);
     for (const image of fluid) assert.equal(image.height, image.original, `${image.component} : image fluide, hauteur du gabarit`);
     // Les autres images de largeur fixe : hauteur du gabarit si elle existait, sinon hauteur proportionnelle.
-    for (const image of images.filter(image => !image.logo && !fluid.includes(image) && /^\d+$/.test(image.width || ''))) {
+    for (const image of images.out.filter(image => !image.logo && !fluid.includes(image) && /^\d+$/.test(image.width || ''))) {
       const expected = image.original ?? String(Math.max(1, Math.round(Number(image.width) * image.natural[1] / image.natural[0])));
       assert.equal(image.height, expected, `${image.component} : ${image.natural.join(' × ')} sur ${image.width} pixels`);
     }
@@ -63,13 +67,26 @@ test('la hauteur suit les dimensions décodées d’un GIF et de JPEG valides ; 
       const context = canvas.getContext('2d'); context.fillStyle = '#000091'; context.fillRect(0, 0, 160, 80);
       const jpeg = atob(canvas.toDataURL('image/jpeg').split(',')[1]), png = atob(canvas.toDataURL('image/png').split(',')[1]);
       const sof = jpeg.indexOf('\xff\xc0'), sofEnd = sof + 2 + (jpeg.charCodeAt(sof + 2) << 8 | jpeg.charCodeAt(sof + 3));
-      // Segment EXIF en ordre big-endian, une entrée d’orientation ; « 42 » marque un en-tête TIFF valide.
-      const exif = (orientation, magic = '\x00\x2a') => '\xff\xe1\x00\x22Exif\x00\x00MM' + magic + '\x00\x00\x00\x08\x00\x01\x01\x12\x00\x03\x00\x00\x00\x01\x00' + String.fromCharCode(orientation) + '\x00\x00\x00\x00\x00\x00';
+      const u16 = n => String.fromCharCode(n >> 8 & 255, n & 255), u32 = n => u16(n >>> 16) + u16(n & 65535);
+      // Segment EXIF en ordre big-endian : « 42 » marque un en-tête TIFF valide ; l’orientation est un SHORT (type 3)
+      // d’une valeur. announced : nombre d’entrées annoncé, entries : entrées écrites, values : nombre de valeurs.
+      const exif = (orientation, {magic = 42, announced = 1, entries = 1, values = 1} = {}) => {
+        const entry = u16(0x0112) + u16(3) + u32(values) + u16(orientation) + '\x00\x00';
+        const body = 'Exif\x00\x00MM' + u16(magic) + u32(8) + u16(announced) + entry.repeat(entries) + (entries === announced ? u32(0) : '');
+        return '\xff\xe1' + u16(body.length + 2) + body;
+      };
+      // Bloc PNG avec somme de contrôle CRC-32, pour qu’un navigateur le décode.
+      const crc = bytes => { let c = ~0; for (let i = 0; i < bytes.length; i++) { c ^= bytes.charCodeAt(i); for (let k = 0; k < 8; k++) c = c >>> 1 ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
+      const chunk = (type, data) => u32(data.length) + type + data + u32(crc(type + data));
+      const sos = jpeg.indexOf('\xff\xda');
       const url = (type, bytes) => `data:image/${type};base64,` + btoa(bytes);
       const sources = {
         gif, jpeg: url('jpeg', jpeg), remplissage: url('jpeg', jpeg.slice(0, sof) + '\xff' + jpeg.slice(sof)), orientation1: url('jpeg', jpeg.slice(0, 2) + exif(1) + jpeg.slice(2)),
         orientation6: url('jpeg', jpeg.slice(0, 2) + exif(6) + jpeg.slice(2)), orientation6Apres: url('jpeg', jpeg.slice(0, sofEnd) + exif(6) + jpeg.slice(sofEnd)),
-        tiffInvalide: url('jpeg', jpeg.slice(0, 2) + exif(1, '\x00\x2b') + jpeg.slice(2)), tronque: url('jpeg', jpeg.slice(0, sof + 9)),
+        tiffInvalide: url('jpeg', jpeg.slice(0, 2) + exif(1, {magic: 43}) + jpeg.slice(2)), tronque: url('jpeg', jpeg.slice(0, sof + 9)),
+        orientationSansValeur: url('jpeg', jpeg.slice(0, 2) + exif(1, {values: 0}) + jpeg.slice(2)), repertoireTronque: url('jpeg', jpeg.slice(0, 2) + exif(1, {announced: 2}) + jpeg.slice(2)),
+        sansComposante: url('jpeg', jpeg.slice(0, sof) + '\xff\xc0' + u16(8) + '\x08' + u16(80) + u16(160) + '\x00' + jpeg.slice(sofEnd)), coupeAuBalayage: url('jpeg', jpeg.slice(0, sos + 2)),
+        pngCommentaire: url('png', png.slice(0, 33) + chunk('tEXt', 'Comment\x00eXIf') + png.slice(33)),
         composantes: url('jpeg', jpeg.slice(0, sof + 9) + '\x02' + jpeg.slice(sof + 10)),
         ihdrVide: url('png', png.slice(0, 8) + '\x00\x00\x00\x00' + png.slice(12)), pngExif: url('png', png.slice(0, 33) + '\x00\x00\x00\x00eXIf\x00\x00\x00\x00' + png.slice(33)),
       };
@@ -86,12 +103,13 @@ test('la hauteur suit les dimensions décodées d’un GIF et de JPEG valides ; 
       return results;
     }, GIF_90_30);
     assert.deepEqual(cases.gif.natural, [90, 30]);
-    for (const name of ['gif', 'jpeg', 'remplissage', 'orientation1']) {
+    assert.deepEqual(cases.pngCommentaire.natural, [160, 80], 'le PNG à commentaire se décode');
+    for (const name of ['gif', 'jpeg', 'remplissage', 'orientation1', 'pngCommentaire']) {
       const {natural, height, error} = cases[name];
       assert.equal(error, null, name);
       assert.equal(height, String(Math.round(76 * natural[1] / natural[0])), `${name} : ${natural.join(' × ')} affiché sur 76 pixels`);
     }
-    for (const name of ['orientation6', 'orientation6Apres', 'tiffInvalide', 'tronque', 'composantes', 'ihdrVide', 'pngExif']) {
+    for (const name of ['orientation6', 'orientation6Apres', 'tiffInvalide', 'orientationSansValeur', 'repertoireTronque', 'tronque', 'composantes', 'sansComposante', 'coupeAuBalayage', 'ihdrVide', 'pngExif']) {
       assert.deepEqual({height: cases[name].height, error: cases[name].error}, {height: null, error: null}, `${name} : pas de hauteur, pas d’erreur`);
     }
   } finally { await browser.close(); }
