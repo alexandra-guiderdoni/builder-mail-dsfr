@@ -200,6 +200,31 @@
       const left = pixels(image.style.marginLeft), top = pixels(image.style.marginTop), bare = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].every(side => !(Number.parseFloat(cell.style[side]) > 0));
       if ((left > 0 || top > 0) && bare && !/mso-padding-alt/i.test(style)) cell.setAttribute("style", style + ";mso-padding-alt:" + top + "px 0 0 " + left + "px;");
     }
+    // Word ignore height:auto : il garde la largeur demandée et reprend la hauteur physique du fichier. Le logo
+    // Marianne, 152 × 132 pixels à 144 ppp, était étiré en 76 × 88. Une image incorporée de largeur fixe reçoit sa
+    // hauteur proportionnelle en attribut ; height:auto, écrit plus haut, prime toujours dans les navigateurs.
+    for (const image of doc.images) {
+      const width = image.getAttribute("width"), size = /^\d+$/.test(width || "") && !image.hasAttribute("height") && naturalSize(image.getAttribute("src") || "");
+      if (size) image.setAttribute("height", String(Math.round(Number(width) * size[1] / size[0])));
+    }
+  }
+  // Dimensions lues dans l’en-tête d’une image incorporée, sans la décoder : PNG, GIF et JPEG, formats que l’atelier
+  // produit. Tout autre cas rend null, et l’image reste sans hauteur.
+  function naturalSize(src) {
+    const found = /^data:image\/(png|gif|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(src);
+    if (!found) return null;
+    let bytes; try { bytes = atob(found[2]); } catch { return null; }
+    const at = index => bytes.charCodeAt(index), big = index => at(index) << 8 | at(index + 1);
+    let size = null;
+    if (found[1] === "png" && bytes.slice(12, 16) === "IHDR") size = [(big(16) << 16 | big(18)) >>> 0, (big(20) << 16 | big(22)) >>> 0];
+    else if (found[1] === "gif" && bytes.startsWith("GIF")) size = [at(6) | at(7) << 8, at(8) | at(9) << 8];
+    else if (found[1] === "jpeg") for (let index = 2; index + 9 < bytes.length && at(index) === 0xff;) {
+      const marker = at(index + 1);
+      // Marqueurs de début d’image : C0 à CF, sauf C4 (tables de Huffman), C8 (réservé) et CC (codage arithmétique).
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) { size = [big(index + 7), big(index + 5)]; break; }
+      index += 2 + big(index + 2);
+    }
+    return size && size[0] > 0 && size[1] > 0 ? size : null;
   }
   function exportHtml(value) {
     const doc = new DOMParser().parseFromString(html(value), "text/html");
