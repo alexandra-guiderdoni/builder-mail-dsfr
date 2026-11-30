@@ -74,7 +74,8 @@
     const article = components.find(c => c.id === "mail-31");
     if (!article) return components;
     const shortcut = {id: A.Model.textArticle, family: article.family, label: "Article sans image", component: "mail-31",
-      keywords: "actualité brève billet news carte texte seul sans vignette sans photo lire la suite"};
+      // Pas de « photo » ni de « vignette » : chaque mot est cherché seul, et « photo sans texte » le trouverait à tort.
+      keywords: "actualité brève billet news carte texte seul lire la suite"};
     return components.flatMap(c => c === article ? [c, shortcut] : [c]);
   }
   // Nombre de composants distincts parmi des entrées.

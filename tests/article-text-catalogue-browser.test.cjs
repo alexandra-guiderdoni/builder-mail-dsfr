@@ -22,6 +22,13 @@ test('la liste propose « Article sans image » après l’article avec vignette
     await page.locator('#catalogue-search').fill('sans image');
     assert.deepEqual((await entries(page)).map(entry => entry.value), [SHORTCUT]);
     assert.equal(await page.locator('#catalogue-count').textContent(), '1 composant sur 52');
+    await page.locator('#catalogue-search').fill('texte seul');
+    assert.deepEqual((await entries(page)).map(entry => entry.value), [SHORTCUT]);
+    // Chaque mot est cherché seul : le raccourci, qui crée un article sans photo, ne doit pas répondre à « photo ».
+    for (const query of ['photo sans texte', 'photo', 'vignette']) {
+      await page.locator('#catalogue-search').fill(query);
+      assert(!(await entries(page)).some(entry => entry.value === SHORTCUT), `« ${query} » ne propose pas le raccourci`);
+    }
     await page.locator('#catalogue-search').fill('');
     assert.deepEqual(observations.errors, []);
   } finally { await browser.close(); }
