@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- PDG-LARGE-FILE-JUSTIFICATION: page autonome générée ; parseur, moteur et ressources incorporés depuis les sources séparées. -->
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-R2oquwKV5hf03zPUnh8vDwhcWKNCwtq6h/TB4DZzfhg=' 'sha256-ynmXo47HABTvO0tjW8ptwEcGVCEMRsA8SeOpKtnZilA=';style-src 'unsafe-inline';img-src data: blob:;frame-src blob:;base-uri 'none';form-action 'none';connect-src 'none';worker-src 'none'"><title>Collecte SNUM · Convertisseur de courriels</title><style>:root { color-scheme:light; font:100%/1.5 Arial,Helvetica,sans-serif; color:#161616; background:#f6f6f6; }
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-R2oquwKV5hf03zPUnh8vDwhcWKNCwtq6h/TB4DZzfhg=' 'sha256-fKI1M/AjDqX7D0XPNTdnUV4c+HrpV6RHbdWovqqF0rk=';style-src 'unsafe-inline';img-src data: blob:;frame-src blob:;base-uri 'none';form-action 'none';connect-src 'none';worker-src 'none'"><title>Collecte SNUM · Convertisseur de courriels</title><style>:root { color-scheme:light; font:100%/1.5 Arial,Helvetica,sans-serif; color:#161616; background:#f6f6f6; }
 * { box-sizing:border-box; } body { margin:0; } button,input,select,textarea { font:inherit; }
 header { display:flex; justify-content:space-between; gap:24px; background:#fff; border-top:6px solid #000091; border-bottom:1px solid #ddd; padding:24px 3vw; }
 h1 { margin:0 0 8px; color:#000091; font-size:1.9rem; line-height:1.25; } h2 { font-size:1.25rem; margin:0 0 18px; } h3 { font-size:1.15rem; margin:0 0 8px; }
@@ -493,7 +493,7 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
     // variable la déformerait. Seules les variantes claire et sombre du logo portent une classe sans effet de largeur.
     for (const image of doc.images) {
       const width = image.getAttribute("width"), css = image.style.width, resized = [...image.classList].some(name => !/^hide-(black|white)$/.test(name));
-      if (!/^\d+$/.test(width || "") || image.hasAttribute("height") || (css && css !== width + "px") || resized) continue;
+      if (!/^[1-9]\d*$/.test(width || "") || image.hasAttribute("height") || (css && css !== width + "px") || resized) continue;
       const size = naturalSize(image.getAttribute("src") || "");
       if (size) image.setAttribute("height", String(Math.max(1, Math.round(Number(width) * size[1] / size[0]))));
     }
@@ -506,14 +506,15 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
     if (!found) return null;
     let bytes; try { bytes = atob(found[2]); } catch { return null; }
     const size = found[1] === "png" ? pngSize(bytes) : found[1] === "gif" ? gifSize(bytes) : jpegSize(bytes);
-    return size && size[0] > 0 && size[1] > 0 ? size : null;
+    // Bornes de l’atelier pour une image importée : 8192 pixels par côté (shared/image-files.js).
+    return size && size.every(side => side > 0 && side <= 8192) ? size : null;
   }
   const byteAt = (bytes, index) => bytes.charCodeAt(index), word = (bytes, index) => byteAt(bytes, index) << 8 | byteAt(bytes, index + 1);
   // IHDR de 13 octets en tête ; blocs parcourus jusqu’à la fin d’image : un bloc eXIf (orientation possible), un bloc
   // qui déborde du fichier ou une fin absente laissent l’image sans hauteur.
   function pngSize(bytes) {
     const long = index => (word(bytes, index) << 16 | word(bytes, index + 2)) >>> 0;
-    if (bytes.length < 33 || long(8) !== 13 || bytes.slice(12, 16) !== "IHDR") return null;
+    if (bytes.length < 33 || !bytes.startsWith("\x89PNG\r\n\x1a\n") || long(8) !== 13 || bytes.slice(12, 16) !== "IHDR") return null;
     for (let index = 33; ; ) {
       if (index + 8 > bytes.length) return null;
       const length = long(index), type = bytes.slice(index + 4, index + 8);
@@ -522,7 +523,7 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
       index += 12 + length;
     }
   }
-  const gifSize = bytes => bytes.length >= 10 && bytes.startsWith("GIF") ? [byteAt(bytes, 6) | byteAt(bytes, 7) << 8, byteAt(bytes, 8) | byteAt(bytes, 9) << 8] : null;
+  const gifSize = bytes => bytes.length >= 13 && /^GIF8[79]a/.test(bytes.slice(0, 6)) ? [byteAt(bytes, 6) | byteAt(bytes, 7) << 8, byteAt(bytes, 8) | byteAt(bytes, 9) << 8] : null;
   // Parcours des segments (norme T.81, annexe B) jusqu’au début du balayage ; octets de remplissage 0xFF et marqueurs
   // sans longueur sautés, chaque segment borné avant lecture. Tout segment EXIF, avant ou après le début d’image, est lu.
   function jpegSize(bytes) {
@@ -534,6 +535,8 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
       if (index >= n) return null;
       const marker = byteAt(bytes, index++);
       if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) continue;
+      // 0xFF00 n’existe que dans les données compressées : hors balayage, l’en-tête est incohérent.
+      if (marker === 0x00) return null;
       // Fin d’image avant le balayage : en-tête incomplet.
       if (marker === 0xd9 || index + 2 > n) return null;
       const length = word(bytes, index);

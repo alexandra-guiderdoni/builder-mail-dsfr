@@ -70,9 +70,11 @@ test('la hauteur suit les dimensions décodées d’un GIF et de JPEG valides ; 
       const u16 = n => String.fromCharCode(n >> 8 & 255, n & 255), u32 = n => u16(n >>> 16) + u16(n & 65535);
       // Segment EXIF en ordre big-endian : « 42 » marque un en-tête TIFF valide ; l’orientation est un SHORT (type 3)
       // d’une valeur. announced : nombre d’entrées annoncé, entries : entrées écrites, values : nombre de valeurs.
-      const exif = (orientation, {magic = 42, announced = 1, entries = 1, values = 1} = {}) => {
-        const entry = u16(0x0112) + u16(3) + u32(values) + u16(orientation) + '\x00\x00';
-        const body = 'Exif\x00\x00MM' + u16(magic) + u32(8) + u16(announced) + entry.repeat(entries) + (entries === announced ? u32(0) : '');
+      // little : ordre petit-boutiste « II » au lieu de « MM ».
+      const exif = (orientation, {magic = 42, announced = 1, entries = 1, values = 1, little = false} = {}) => {
+        const s16 = little ? n => u16(n).split('').reverse().join('') : u16, s32 = little ? n => u32(n).split('').reverse().join('') : u32;
+        const entry = s16(0x0112) + s16(3) + s32(values) + s16(orientation) + '\x00\x00';
+        const body = 'Exif\x00\x00' + (little ? 'II' : 'MM') + s16(magic) + s32(8) + s16(announced) + entry.repeat(entries) + (entries === announced ? s32(0) : '');
         return '\xff\xe1' + u16(body.length + 2) + body;
       };
       // Bloc PNG avec somme de contrôle CRC-32, pour qu’un navigateur le décode.
@@ -87,6 +89,10 @@ test('la hauteur suit les dimensions décodées d’un GIF et de JPEG valides ; 
         orientationSansValeur: url('jpeg', jpeg.slice(0, 2) + exif(1, {values: 0}) + jpeg.slice(2)), repertoireTronque: url('jpeg', jpeg.slice(0, 2) + exif(1, {announced: 2}) + jpeg.slice(2)),
         sansComposante: url('jpeg', jpeg.slice(0, sof) + '\xff\xc0' + u16(8) + '\x08' + u16(80) + u16(160) + '\x00' + jpeg.slice(sofEnd)), coupeAuBalayage: url('jpeg', jpeg.slice(0, sos + 2)),
         pngCommentaire: url('png', png.slice(0, 33) + chunk('tEXt', 'Comment\x00eXIf') + png.slice(33)),
+        orientation1II: url('jpeg', jpeg.slice(0, 2) + exif(1, {little: true}) + jpeg.slice(2)), orientation6II: url('jpeg', jpeg.slice(0, 2) + exif(6, {little: true}) + jpeg.slice(2)),
+        pngSansFin: url('png', png.slice(0, png.lastIndexOf('IEND') - 4)), pngDebordant: url('png', png.slice(0, 33) + u32(999999) + 'tEXt' + png.slice(33)),
+        pngSignature: url('png', '\x89PNH' + png.slice(4)), pngGeant: url('png', png.slice(0, 20) + u32(9000) + png.slice(24)),
+        gifVersion: gif.replace('base64,R0lGODdh', 'base64,R0lGOTlh'), octetBourre: url('jpeg', jpeg.slice(0, sof) + '\xff\x00' + jpeg.slice(sof)),
         composantes: url('jpeg', jpeg.slice(0, sof + 9) + '\x02' + jpeg.slice(sof + 10)),
         ihdrVide: url('png', png.slice(0, 8) + '\x00\x00\x00\x00' + png.slice(12)), pngExif: url('png', png.slice(0, 33) + '\x00\x00\x00\x00eXIf\x00\x00\x00\x00' + png.slice(33)),
       };
@@ -104,14 +110,32 @@ test('la hauteur suit les dimensions décodées d’un GIF et de JPEG valides ; 
     }, GIF_90_30);
     assert.deepEqual(cases.gif.natural, [90, 30]);
     assert.deepEqual(cases.pngCommentaire.natural, [160, 80], 'le PNG à commentaire se décode');
-    for (const name of ['gif', 'jpeg', 'remplissage', 'orientation1', 'pngCommentaire']) {
+    for (const name of ['gif', 'jpeg', 'remplissage', 'orientation1', 'orientation1II', 'pngCommentaire']) {
       const {natural, height, error} = cases[name];
       assert.equal(error, null, name);
       assert.equal(height, String(Math.round(76 * natural[1] / natural[0])), `${name} : ${natural.join(' × ')} affiché sur 76 pixels`);
     }
-    for (const name of ['orientation6', 'orientation6Apres', 'tiffInvalide', 'orientationSansValeur', 'repertoireTronque', 'tronque', 'composantes', 'sansComposante', 'coupeAuBalayage', 'ihdrVide', 'pngExif']) {
+    for (const name of ['orientation6', 'orientation6Apres', 'tiffInvalide', 'orientationSansValeur', 'repertoireTronque', 'tronque', 'composantes', 'sansComposante', 'coupeAuBalayage', 'ihdrVide', 'pngExif',
+      'orientation6II', 'pngSansFin', 'pngDebordant', 'pngGeant', 'octetBourre']) {
       assert.deepEqual({height: cases[name].height, error: cases[name].error}, {height: null, error: null}, `${name} : pas de hauteur, pas d’erreur`);
     }
+    // Signature PNG ou version GIF invalides : le modèle refuse l’image avant la copie, le lecteur d’en-tête n’est pas atteint.
+    for (const name of ['pngSignature', 'gifVersion']) assert.match(cases[name].error || '', /ne correspond pas au format annoncé/, `${name} : refus du modèle`);
+  } finally { await browser.close(); }
+});
+
+test('une hauteur déjà écrite par le gabarit est conservée, même si l’image remplacée n’a pas ses proportions', async () => {
+  const {browser, page} = await workshop();
+  try {
+    const found = await page.evaluate(gif => {
+      const A = MailBuilder, index = A.catalog.components.findIndex(c => c.id === 'mail-30'), value = A.Model.create('Recette hauteur', [index]);
+      const field = A.Model.component('mail-30').fields.find(f => f.type === 'image').key;
+      value.blocks[0].values[field] = gif;
+      const image = [...new DOMParser().parseFromString(A.Render.clipboardHtml(value), 'text/html').images].find(i => i.getAttribute('src') === gif);
+      return image && [image.getAttribute('width'), image.getAttribute('height')];
+    }, GIF_90_30);
+    // Un GIF de 90 × 30 sur 125 pixels donnerait 42 : le gabarit fixe 125, qui reste.
+    assert.deepEqual(found, ['125', '125']);
   } finally { await browser.close(); }
 });
 
