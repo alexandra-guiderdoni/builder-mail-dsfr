@@ -61,9 +61,13 @@
     .replaceAll("œ", "oe").replaceAll("æ", "ae").replace(/[-‐‑–'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   // « sans image », « sans photo »… forment un seul mot, d’un côté comme de l’autre : « sans photo » trouve l’article
   // sans image, mais « image » ou « photo sans texte » ne le trouvent pas. Le mot réuni ne contient aucun mot courant.
-  const absence = text => text.replace(/\bsans (?:images?|photos?|vignettes?|illustrations?|visuels?)\b/gu, "sanszz");
+  // « sans-image » et « sans l’image » arrivent ici en « sansimage » et « sans limage » : le pli retire tiret et apostrophe.
+  const ABSENT = "images?|photos?|vignettes?|illustrations?|visuels?";
+  const absence = text => text.replace(new RegExp(`\\bsans ?(?:l ?)?(?:${ABSENT})\\b`, "gu"), "sanszz");
+  // Pendant la frappe, le dernier mot tapé après « sans » peut n’être que le début de l’un d’eux (« Article sans ima »).
+  const typing = text => text.replace(/\bsans (?:l ?)?(\p{L}+)$/u, (whole, start) => ["image", "photo", "vignette", "illustration", "visuel"].some(word => word.startsWith(start)) ? "sanszz" : whole);
   // Un pluriel saisi (« photos ») retrouve le singulier du catalogue.
-  const tokens = query => absence(fold(query)).split(" ").filter(Boolean).map(t => t.length > 3 ? t.replace(/[sx]$/u, "") : t);
+  const tokens = query => typing(absence(fold(query))).split(" ").filter(Boolean).map(t => t.length > 3 ? t.replace(/[sx]$/u, "") : t);
   function filter(components, query) {
     const words = tokens(query);
     return components.filter(c => {

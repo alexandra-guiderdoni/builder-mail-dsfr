@@ -1,5 +1,5 @@
 const test = require('node:test');
-const {open, click, expand, saved, chromium, assert} = require('./browser-support.cjs');
+const {open, click, expand, saved, selectBlock, chromium, assert} = require('./browser-support.cjs');
 
 // Retour d’un utilisateur, 30 novembre 2026 : « Article sans image » n’apparaissait pas dans la liste des composants ;
 // il fallait dupliquer l’article de l’exemple. Le catalogue garde ses 52 composants : la liste propose en plus un
@@ -23,7 +23,8 @@ test('la liste propose « Article sans image » après l’article avec vignette
     assert.deepEqual((await entries(page)).map(entry => entry.value), [SHORTCUT]);
     assert.equal(await page.locator('#catalogue-count').textContent(), '1 composant sur 52');
     // « sans image », « sans photo »… forment un seul mot : ces recherches trouvent le raccourci, et lui seul.
-    for (const query of ['texte seul', 'sans photo', 'article sans vignette', 'Sans illustration']) {
+    // Frappe en cours (« Article sans ima ») et écritures « sans-image », « sans l’image » comprises.
+    for (const query of ['texte seul', 'sans photo', 'article sans vignette', 'Sans illustration', 'Article sans i', 'Article sans ima', 'sans phot', 'sans vi', 'sans-image', 'sans l’image']) {
       await page.locator('#catalogue-search').fill(query);
       assert.deepEqual((await entries(page)).map(entry => entry.value), [SHORTCUT], query);
     }
@@ -42,6 +43,9 @@ test('choisir le raccourci montre puis ajoute un article sans image, nommé ains
   try {
     const {page, observations} = await open(browser);
     const before = await page.evaluate(() => MailBuilder.doc().blocks.length);
+    // Le bloc ajouté prend place juste après le bloc sélectionné, ici le deuxième.
+    const second = await page.evaluate(() => MailBuilder.doc().blocks[1].id);
+    await selectBlock(page, second);
     await expand(page, 'Ajouter un composant');
     await page.locator('#catalogue').selectOption(SHORTCUT);
     assert.match(await page.locator('#catalogue-add-help').textContent(), /^Composant choisi : « Article sans image »\./);
@@ -49,8 +53,8 @@ test('choisir le raccourci montre puis ajoute un article sans image, nommé ains
     await preview.locator('a').first().waitFor();
     assert.equal(await preview.locator('img').count(), 0, 'l’aperçu du raccourci ne montre aucune vignette');
     await click(page, '[data-action=add-block]'); await saved(page);
-    const added = await page.evaluate(() => { const b = MailBuilder.doc().blocks.find(x => x.id === MailBuilder.selected); return {component: b.component, image: MailBuilder.Model.imageSource(b, 'f0'), alt: b.values.f1, label: MailBuilder.Model.blockLabel(b), count: MailBuilder.doc().blocks.length}; });
-    assert.deepEqual(added, {component: 'mail-31', image: '', alt: '', label: 'Article sans image', count: before + 1});
+    const added = await page.evaluate(() => { const b = MailBuilder.doc().blocks.find(x => x.id === MailBuilder.selected); return {component: b.component, image: MailBuilder.Model.imageSource(b, 'f0'), alt: b.values.f1, label: MailBuilder.Model.blockLabel(b), count: MailBuilder.doc().blocks.length, position: MailBuilder.doc().blocks.indexOf(b)}; });
+    assert.deepEqual(added, {component: 'mail-31', image: '', alt: '', label: 'Article sans image', count: before + 1, position: 2});
     assert.match(await page.locator('#notice').textContent(), /^Bloc « Article sans image » ajouté/);
     assert.deepEqual(observations.errors, []);
   } finally { await browser.close(); }
