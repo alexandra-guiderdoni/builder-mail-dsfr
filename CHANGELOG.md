@@ -2,10 +2,11 @@
 
 ## 30 novembre 2026 - Outlook classique : logo Marianne à ses proportions
 
-- **Logo étiré :** un utilisateur d’Office LTSC 2021 voyait le logo Marianne un peu déformé dans Outlook classique, plus haut que large. Word ignore `height:auto` : il garde la largeur demandée et reprend la hauteur physique du fichier. Le PNG du logo mesure 152 × 132 pixels à 144 ppp ; Outlook l’a écrit en 76 × 88 au lieu de 76 × 66. La copie donne maintenant à toute image incorporée de largeur fixe sa hauteur proportionnelle, lue dans l’en-tête du fichier (PNG, GIF, JPEG). Les navigateurs gardent la même taille : `height:auto` y prime sur l’attribut.
+- **Logo étiré :** un utilisateur d’Office LTSC 2021 voyait le logo Marianne un peu déformé dans Outlook classique, plus haut que large. Word ignore `height:auto` : il garde la largeur demandée et reprend la hauteur physique du fichier. Le PNG du logo mesure 152 × 132 pixels à 144 ppp ; Outlook l’a écrit en 76 × 88 au lieu de 76 × 66. La copie donne maintenant à toute image incorporée de largeur fixe sa hauteur proportionnelle, lue dans l’en-tête du fichier (PNG, GIF, JPEG, orientation EXIF comprise), sans jamais l’arrondir à zéro. Les images fluides, dont la largeur suit leur colonne, n’en reçoivent pas. Les navigateurs gardent la même taille : `height:auto` y prime sur l’attribut.
 - **Vérifié dans Outlook classique 16.0.20625 (Microsoft 365) :** en-tête et pied de page collés, logo en 76 × 66 avant comme après ce correctif ; cette version ne reproduisait pas le défaut.
 - **Non vérifié :** Outlook classique d’Office LTSC 2021 (16.0.14332), où le défaut a été constaté. La correction y sera confirmée par l’utilisateur.
-- **Papier à lettres :** le guide précise que le chemin pris en charge pour Outlook est « Copier le courriel » puis Ctrl+V. Le fichier téléchargé, utilisé comme papier à lettres, ne porte pas les adaptations à Word.
+- **Non vérifié :** une messagerie qui retirerait `height:auto` tout en réduisant un logo par `max-width:100%` l’afficherait avec la hauteur de l’attribut ; aucune n’a été observée le faire.
+- **Papier à lettres :** le guide précise que le chemin pris en charge pour Outlook est « Copier le courriel » puis Ctrl+V. Le fichier téléchargé ne garde, des adaptations à Word, que le masquage du logo pour fond sombre ; utilisé comme papier à lettres, il a montré à l’utilisateur des articles sans image décalés et un logo étiré.
 
 ## 28 novembre 2026 - Outlook classique : cadre continu, contenu et courriel centrés, titre à sa taille (#257)
 

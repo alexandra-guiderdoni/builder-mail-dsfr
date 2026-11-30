@@ -106,10 +106,11 @@ copié est centré dans la fenêtre du message, dans Outlook classique comme dan
 le nouvel Outlook. Les 52 composants ont été collés dans les deux, en brouillon.
 Le pré-en-tête y est une copie blanche d’un pixel, réservée à Outlook classique.
 Les images incorporées de largeur fixe portent leur hauteur en attribut dans la
-copie : Word ignore `height:auto`, et Office LTSC 2021 étirait le logo Marianne
-(76 × 88 au lieu de 76 × 66). Correction non observée dans LTSC 2021 même.
-Pour Outlook, recommander « Copier le courriel » puis Ctrl+V ; le fichier
-téléchargé, utilisé comme papier à lettres, n’a pas les adaptations à Word.
+copie (les images fluides, non) : Word ignore `height:auto`, et Office LTSC 2021
+étirait le logo Marianne (76 × 88 au lieu de 76 × 66). Correction non observée
+dans LTSC 2021 même. Pour Outlook, recommander « Copier le courriel » puis
+Ctrl+V ; le fichier téléchargé ne garde que le masquage du logo sombre, et
+utilisé comme papier à lettres il a décalé les articles sans image.
 Non observés : envoi et lecture côté destinataire (un compte neuf atteint vite
 sa limite quotidienne d’envoi : le dire, ne pas vérifier le compte à la place
 de l’utilisateur), thème sombre, effet de la copie blanche sur les filtres
