@@ -203,18 +203,19 @@
     // Word ignore height:auto : il garde la largeur demandée et reprend la hauteur physique du fichier. Le logo
     // Marianne, 152 × 132 pixels à 144 ppp, était étiré en 76 × 88. Une image incorporée de largeur fixe reçoit sa
     // hauteur proportionnelle en attribut ; height:auto, écrit plus haut, prime toujours dans les navigateurs.
-    // Une image fluide (largeur CSS en pourcentage ou automatique) reste sans hauteur : une messagerie qui retirerait
-    // height:auto en gardant sa largeur variable la déformerait.
+    // Une image fluide (largeur CSS en pourcentage ou automatique, ou classe du gabarit qui la redimensionne sur mobile,
+    // comme wlkm-cl et img-max) reste sans hauteur : une messagerie qui retirerait height:auto en gardant sa largeur
+    // variable la déformerait. Seules les variantes claire et sombre du logo portent une classe sans effet de largeur.
     for (const image of doc.images) {
-      const width = image.getAttribute("width"), css = image.style.width;
-      if (!/^\d+$/.test(width || "") || image.hasAttribute("height") || (css && css !== width + "px")) continue;
+      const width = image.getAttribute("width"), css = image.style.width, resized = [...image.classList].some(name => !/^hide-(black|white)$/.test(name));
+      if (!/^\d+$/.test(width || "") || image.hasAttribute("height") || (css && css !== width + "px") || resized) continue;
       const size = naturalSize(image.getAttribute("src") || "");
       if (size) image.setAttribute("height", String(Math.max(1, Math.round(Number(width) * size[1] / size[0]))));
     }
   }
-  // Dimensions affichées d’une image incorporée, lues dans son en-tête sans la décoder : PNG, GIF et JPEG, formats que
-  // l’atelier produit ; l’orientation EXIF d’un JPEG est appliquée, comme par les navigateurs. Tout autre cas, ou un
-  // en-tête tronqué, rend null : l’image reste sans hauteur.
+  // Dimensions d’une image incorporée, lues dans son en-tête sans la décoder : PNG, GIF et JPEG, formats que l’atelier
+  // produit. Au moindre doute, null : l’image reste sans hauteur, comme avant. Une orientation EXIF autre que 1, ou
+  // illisible, est un doute : la rotation appliquée par chaque lecteur n’est pas connue ici.
   function naturalSize(src) {
     const found = /^data:image\/(png|gif|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(src);
     if (!found) return null;
@@ -223,12 +224,14 @@
     return size && size[0] > 0 && size[1] > 0 ? size : null;
   }
   const byteAt = (bytes, index) => bytes.charCodeAt(index), word = (bytes, index) => byteAt(bytes, index) << 8 | byteAt(bytes, index + 1);
-  const pngSize = bytes => bytes.length >= 24 && bytes.slice(12, 16) === "IHDR" ? [(word(bytes, 16) << 16 | word(bytes, 18)) >>> 0, (word(bytes, 20) << 16 | word(bytes, 22)) >>> 0] : null;
+  // IHDR de 13 octets en tête ; un bloc eXIf (orientation possible) laisse l’image sans hauteur.
+  const pngSize = bytes => bytes.length >= 33 && word(bytes, 8) === 0 && word(bytes, 10) === 13 && bytes.slice(12, 16) === "IHDR" && !bytes.includes("eXIf")
+    ? [(word(bytes, 16) << 16 | word(bytes, 18)) >>> 0, (word(bytes, 20) << 16 | word(bytes, 22)) >>> 0] : null;
   const gifSize = bytes => bytes.length >= 10 && bytes.startsWith("GIF") ? [byteAt(bytes, 6) | byteAt(bytes, 7) << 8, byteAt(bytes, 8) | byteAt(bytes, 9) << 8] : null;
-  // Parcours des segments (norme T.81, annexe B) jusqu’au premier début d’image ; octets de remplissage 0xFF et
-  // marqueurs sans longueur sautés, chaque segment borné avant lecture.
+  // Parcours des segments (norme T.81, annexe B) jusqu’au début du balayage ; octets de remplissage 0xFF et marqueurs
+  // sans longueur sautés, chaque segment borné avant lecture. Tout segment EXIF, avant ou après le début d’image, est lu.
   function jpegSize(bytes) {
-    const n = bytes.length; let index = 2, orientation = 1;
+    const n = bytes.length; let index = 2, size = null;
     if (n < 4 || word(bytes, 0) !== 0xffd8) return null;
     for (;;) {
       if (index >= n || byteAt(bytes, index) !== 0xff) return null;
@@ -236,32 +239,35 @@
       if (index >= n) return null;
       const marker = byteAt(bytes, index++);
       if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) continue;
-      // Fin d’image ou début du balayage avant toute dimension.
-      if (marker === 0xd9 || marker === 0xda || index + 2 > n) return null;
+      // Début du balayage : les dimensions sont connues, ou jamais. Fin d’image avant lui : en-tête incomplet.
+      if (marker === 0xda) return size;
+      if (marker === 0xd9 || index + 2 > n) return null;
       const length = word(bytes, index);
       if (length < 2 || index + length > n) return null;
-      if (marker === 0xe1 && length >= 8 && bytes.slice(index + 2, index + 8) === "Exif\0\0") orientation = exifOrientation(bytes, index + 8, index + length);
-      // Débuts d’image : C0 à CF, sauf C4 (tables de Huffman), C8 (réservé) et CC (codage arithmétique).
+      if (marker === 0xe1 && length >= 8 && bytes.slice(index + 2, index + 8) === "Exif\0\0" && exifOrientation(bytes, index + 8, index + length) !== 1) return null;
+      // Débuts d’image : C0 à CF, sauf C4 (tables de Huffman), C8 (réservé) et CC (codage arithmétique). Le segment
+      // compte 8 octets puis 3 par composante (tableau B.2).
       if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
-        if (length < 7) return null;
-        const height = word(bytes, index + 3), width = word(bytes, index + 5);
-        return orientation >= 5 && orientation <= 8 ? [height, width] : [width, height];
+        if (size || length < 8 || length !== 8 + 3 * byteAt(bytes, index + 7)) return null;
+        size = [word(bytes, index + 5), word(bytes, index + 3)];
       }
       index += length;
     }
   }
-  // Orientation du premier répertoire TIFF d’un segment EXIF ; 1 si absente ou illisible.
+  // Orientation du premier répertoire TIFF d’un segment EXIF : 1 si absente ; 0, illisible, si l’en-tête TIFF
+  // (ordre des octets, nombre 42) ou le répertoire sont invalides.
   function exifOrientation(bytes, start, end) {
-    if (start + 8 > end) return 1;
-    const order = bytes.slice(start, start + 2); if (order !== "II" && order !== "MM") return 1;
+    if (start + 8 > end) return 0;
+    const order = bytes.slice(start, start + 2); if (order !== "II" && order !== "MM") return 0;
     const short = index => order === "II" ? byteAt(bytes, index) | byteAt(bytes, index + 1) << 8 : word(bytes, index);
     const long = index => order === "II" ? (short(index) | short(index + 2) << 16) >>> 0 : (word(bytes, index) << 16 | word(bytes, index + 2)) >>> 0;
+    if (short(start + 2) !== 42) return 0;
     const directory = start + long(start + 4);
-    if (directory + 2 > end) return 1;
+    if (directory + 2 > end) return 0;
     for (let entry = 0, count = short(directory); entry < count; entry++) {
       const at = directory + 2 + entry * 12;
-      if (at + 12 > end) return 1;
-      if (short(at) === 0x0112) { const value = short(at + 8); return value >= 1 && value <= 8 ? value : 1; }
+      if (at + 12 > end) return 0;
+      if (short(at) === 0x0112) return short(at + 8);
     }
     return 1;
   }

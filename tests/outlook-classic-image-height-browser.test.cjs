@@ -2,15 +2,19 @@ const test = require('node:test');
 const {portable, assert} = require('./browser-support.cjs');
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-// Retour d’un utilisateur, Office LTSC 2021, 30 novembre 2026 : collé dans Outlook classique, le logo Marianne était
-// étiré en hauteur. Word ignore height:auto : il garde la largeur demandée et reprend la hauteur physique du fichier.
-// Le PNG du logo mesure 152 × 132 pixels à 144 ppp, soit 88 pixels à 96 ppp : Outlook a écrit 76 × 88 au lieu de 76 × 66.
+// Retour d’un utilisateur, Office LTSC 2021, 30 novembre 2026 : dans Outlook classique, le logo Marianne était étiré en
+// hauteur. Le source qu’il a transmis, fait du fichier téléchargé utilisé comme papier à lettres, montre 76 × 88 au lieu
+// de 76 × 66 ; selon lui, la déformation reste visible, moindre, au collage. Word ignore height:auto : il garde la
+// largeur demandée et reprend la hauteur physique du fichier, ici 152 × 132 pixels à 144 ppp, soit 88 pixels à 96 ppp.
 // La copie porte donc, sur toute image incorporée de largeur fixe sans hauteur, la hauteur proportionnelle en attribut.
-// Une image fluide (largeur CSS en pourcentage ou automatique) n’en reçoit pas. Aucun moteur Word n’existe en test :
-// ce contrôle prouve la hauteur livrée et l’affichage inchangé dans un navigateur ; le rendu dans Outlook classique
-// se vérifie à la main. Les dimensions attendues viennent toujours du décodage par le navigateur, mesure indépendante.
+// Les images fluides n’en reçoivent pas, et le doute (orientation EXIF, en-tête incohérent) laisse l’image sans hauteur.
+// Aucun moteur Word n’existe en test : ce contrôle prouve la hauteur livrée et l’affichage inchangé dans un navigateur.
+// Les dimensions attendues viennent du décodage par le navigateur ; la liste des images fluides est écrite ici, à part.
 
 const GIF_90_30 = 'data:image/gif;base64,R0lGODdhWgAeAIAAAAAAAAAAACwAAAAAWgAeAEAIVQABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iRBgQAOw==';
+// Images que leur largeur CSS ou une classe du gabarit (wlkm-cl, img-max) redimensionne : elles gardent la hauteur du
+// gabarit. Les logos d’opérateur de mail-03 et mail-48, en width:auto, aussi.
+const FLUID = ['mail-04', 'mail-26', 'mail-27', 'mail-28', 'mail-29', 'mail-37', 'mail-38', 'mail-46'];
 
 async function workshop(engine = 'chromium') {
   const browser = await playwright[engine].launch();
@@ -19,74 +23,77 @@ async function workshop(engine = 'chromium') {
   return {browser, page};
 }
 
-test('la copie donne aux images incorporées de largeur fixe leur hauteur proportionnelle, et rien aux images fluides', async () => {
+test('la copie donne au logo et aux images de largeur fixe leur hauteur proportionnelle, et rien aux images fluides', async () => {
   const {browser, page} = await workshop();
   try {
-    const found = await page.evaluate(async () => {
-      const M = MailBuilder.Model, R = MailBuilder.Render, value = M.create('Recette hauteur', Array.from({length: 52}, (_, index) => index));
-      const natural = {};
-      const read = async html => {
-        const doc = new DOMParser().parseFromString(html, 'text/html'), images = [];
-        for (const image of doc.images) {
-          const src = image.getAttribute('src') || '';
-          if (!src.startsWith('data:image/')) continue;
+    const images = await page.evaluate(async () => {
+      const M = MailBuilder.Model, R = MailBuilder.Render, natural = {}, out = [];
+      const read = html => [...new DOMParser().parseFromString(html, 'text/html').images].filter(image => (image.getAttribute('src') || '').startsWith('data:image/'));
+      for (const [index, component] of MailBuilder.catalog.components.entries()) {
+        const value = M.create('Recette hauteur', [index]), before = read(R.html(value)), after = read(R.clipboardHtml(value));
+        for (const [position, image] of after.entries()) {
+          const src = image.getAttribute('src');
           if (!natural[src]) { const probe = new Image(); probe.src = src; await probe.decode(); natural[src] = [probe.naturalWidth, probe.naturalHeight]; }
-          images.push({width: image.getAttribute('width'), height: image.getAttribute('height'), css: image.style.width, natural: natural[src], logo: image.matches('.hide-black,.hide-white')});
+          out.push({component: component.id, width: image.getAttribute('width'), height: image.getAttribute('height'), original: before[position]?.getAttribute('height') ?? null,
+            auto: image.style.width === 'auto', natural: natural[src], logo: image.matches('.hide-black,.hide-white')});
         }
-        return images;
-      };
-      return {html: await read(R.html(value)), clipboard: await read(R.clipboardHtml(value))};
+      }
+      return out;
     });
-    const before = found.html, after = found.clipboard;
-    assert.equal(after.length, before.length);
-    const fixed = after.filter(image => /^\d+$/.test(image.width || '') && (!image.css || image.css === image.width + 'px'));
-    assert(fixed.filter(image => image.logo).length >= 8, `${fixed.filter(image => image.logo).length} logo(s) de largeur fixe`);
-    for (const image of fixed) {
-      const expected = String(Math.max(1, Math.round(Number(image.width) * image.natural[1] / image.natural[0])));
-      assert.equal(image.height, expected, `image ${image.natural.join(' × ')} affichée sur ${image.width} pixels`);
-    }
+    const logos = images.filter(image => image.logo);
+    assert(logos.length >= 8, `${logos.length} variante(s) du logo`);
     // Le logo par défaut : 76 pixels de large, 66 de haut, et non les 88 que Word déduisait de la densité du fichier.
-    assert(fixed.some(image => image.logo && image.width === '76' && image.height === '66'), 'logo Marianne en 76 × 66');
-    // Images fluides : la hauteur reste celle du gabarit, absente ou inchangée.
-    const fluid = after.map((image, index) => [image, before[index]]).filter(([image]) => image.css && image.css !== image.width + 'px');
-    assert(fluid.length >= 3, `${fluid.length} image(s) fluide(s)`);
-    for (const [image, original] of fluid) assert.equal(image.height, original.height, `image fluide ${image.css} : hauteur inchangée`);
-    // L’aperçu et le rendu ne changent pas : seule la copie reçoit la hauteur.
-    assert.equal(before.filter(image => image.logo && image.height).length, 0, 'aucune hauteur ajoutée hors de la copie');
+    for (const logo of logos) assert.deepEqual([logo.width, logo.height, logo.original], ['76', '66', null], `${logo.component} : logo Marianne`);
+    const fluid = images.filter(image => FLUID.includes(image.component) || image.auto);
+    assert(fluid.length >= 11, `${fluid.length} image(s) fluide(s)`);
+    for (const image of fluid) assert.equal(image.height, image.original, `${image.component} : image fluide, hauteur du gabarit`);
+    // Les autres images de largeur fixe : hauteur du gabarit si elle existait, sinon hauteur proportionnelle.
+    for (const image of images.filter(image => !image.logo && !fluid.includes(image) && /^\d+$/.test(image.width || ''))) {
+      const expected = image.original ?? String(Math.max(1, Math.round(Number(image.width) * image.natural[1] / image.natural[0])));
+      assert.equal(image.height, expected, `${image.component} : ${image.natural.join(' × ')} sur ${image.width} pixels`);
+    }
   } finally { await browser.close(); }
 });
 
-test('la hauteur suit les dimensions décodées pour un GIF et des JPEG avec remplissage ou orientation EXIF ; un en-tête tronqué n’en reçoit pas', async () => {
+test('la hauteur suit les dimensions décodées d’un GIF et de JPEG valides ; le doute ou un en-tête incohérent n’en donne aucune', async () => {
   const {browser, page} = await workshop();
   try {
     const cases = await page.evaluate(async gif => {
       const canvas = document.createElement('canvas'); canvas.width = 160; canvas.height = 80;
       const context = canvas.getContext('2d'); context.fillStyle = '#000091'; context.fillRect(0, 0, 160, 80);
-      const jpeg = atob(canvas.toDataURL('image/jpeg').split(',')[1]), sof = jpeg.indexOf('\xff\xc0');
-      // Segment EXIF d’orientation 6 (rotation d’un quart de tour) : l’image s’affiche en 80 × 160.
-      const exif = '\xff\xe1\x00\x22Exif\x00\x00MM\x00\x2a\x00\x00\x00\x08\x00\x01\x01\x12\x00\x03\x00\x00\x00\x01\x00\x06\x00\x00\x00\x00\x00\x00';
-      const url = bytes => 'data:image/jpeg;base64,' + btoa(bytes);
-      const sources = {gif, jpeg: url(jpeg), remplissage: url(jpeg.slice(0, sof) + '\xff' + jpeg.slice(sof)), exif: url(jpeg.slice(0, 2) + exif + jpeg.slice(2)), tronque: url(jpeg.slice(0, sof + 9))};
+      const jpeg = atob(canvas.toDataURL('image/jpeg').split(',')[1]), png = atob(canvas.toDataURL('image/png').split(',')[1]);
+      const sof = jpeg.indexOf('\xff\xc0'), sofEnd = sof + 2 + (jpeg.charCodeAt(sof + 2) << 8 | jpeg.charCodeAt(sof + 3));
+      // Segment EXIF en ordre big-endian, une entrée d’orientation ; « 42 » marque un en-tête TIFF valide.
+      const exif = (orientation, magic = '\x00\x2a') => '\xff\xe1\x00\x22Exif\x00\x00MM' + magic + '\x00\x00\x00\x08\x00\x01\x01\x12\x00\x03\x00\x00\x00\x01\x00' + String.fromCharCode(orientation) + '\x00\x00\x00\x00\x00\x00';
+      const url = (type, bytes) => `data:image/${type};base64,` + btoa(bytes);
+      const sources = {
+        gif, jpeg: url('jpeg', jpeg), remplissage: url('jpeg', jpeg.slice(0, sof) + '\xff' + jpeg.slice(sof)), orientation1: url('jpeg', jpeg.slice(0, 2) + exif(1) + jpeg.slice(2)),
+        orientation6: url('jpeg', jpeg.slice(0, 2) + exif(6) + jpeg.slice(2)), orientation6Apres: url('jpeg', jpeg.slice(0, sofEnd) + exif(6) + jpeg.slice(sofEnd)),
+        tiffInvalide: url('jpeg', jpeg.slice(0, 2) + exif(1, '\x00\x2b') + jpeg.slice(2)), tronque: url('jpeg', jpeg.slice(0, sof + 9)),
+        composantes: url('jpeg', jpeg.slice(0, sof + 9) + '\x02' + jpeg.slice(sof + 10)),
+        ihdrVide: url('png', png.slice(0, 8) + '\x00\x00\x00\x00' + png.slice(12)), pngExif: url('png', png.slice(0, 33) + '\x00\x00\x00\x00eXIf\x00\x00\x00\x00' + png.slice(33)),
+      };
       const M = MailBuilder.Model, R = MailBuilder.Render, results = {};
       for (const [name, src] of Object.entries(sources)) {
         let natural = null;
         try { const probe = new Image(); probe.src = src; await probe.decode(); natural = [probe.naturalWidth, probe.naturalHeight]; } catch {}
         const value = M.create('Recette formats', [MailBuilder.catalog.components.findIndex(c => c.id === 'mail-02')]);
         value.blocks[0].values.f0 = src;
-        let height, error = null;
+        let height = null, error = null;
         try { height = new DOMParser().parseFromString(R.clipboardHtml(value), 'text/html').querySelector('img.hide-black').getAttribute('height'); } catch (cause) { error = String(cause); }
         results[name] = {natural, height, error};
       }
       return results;
     }, GIF_90_30);
     assert.deepEqual(cases.gif.natural, [90, 30]);
-    assert.deepEqual(cases.exif.natural, [80, 160], 'le navigateur applique l’orientation EXIF');
-    for (const name of ['gif', 'jpeg', 'remplissage', 'exif']) {
+    for (const name of ['gif', 'jpeg', 'remplissage', 'orientation1']) {
       const {natural, height, error} = cases[name];
       assert.equal(error, null, name);
       assert.equal(height, String(Math.round(76 * natural[1] / natural[0])), `${name} : ${natural.join(' × ')} affiché sur 76 pixels`);
     }
-    assert.deepEqual({height: cases.tronque.height, error: cases.tronque.error}, {height: null, error: null}, 'en-tête tronqué : pas de hauteur, pas d’erreur');
+    for (const name of ['orientation6', 'orientation6Apres', 'tiffInvalide', 'tronque', 'composantes', 'ihdrVide', 'pngExif']) {
+      assert.deepEqual({height: cases[name].height, error: cases[name].error}, {height: null, error: null}, `${name} : pas de hauteur, pas d’erreur`);
+    }
   } finally { await browser.close(); }
 });
 

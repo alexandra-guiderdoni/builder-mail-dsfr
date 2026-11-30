@@ -110,7 +110,7 @@ Le composant « Pré-en-tête masqué » (mail-00) n’apparaît pas dans le cou
 
 « Copier le courriel » écrit le HTML et une version texte dans le presse-papiers, si le navigateur l’autorise. Coller dans un nouveau message, reporter l’objet, vérifier les liens, les images et les variantes. Si la copie est refusée, « Télécharger le HTML » fournit le fichier autonome pour la reprise selon les possibilités du poste.
 
-Pour Outlook, le chemin pris en charge est « Copier le courriel » puis Ctrl+V dans un nouveau message. La plupart des adaptations au moteur de Word d’Outlook classique, dont la hauteur des images de largeur fixe, ne sont faites que par la copie ; le fichier téléchargé n’en garde qu’une, le masquage du logo pour fond sombre. Un utilisateur qui se servait du fichier téléchargé comme papier à lettres dans Outlook classique y a vu les articles sans image décalés et le logo étiré.
+Pour Outlook, le chemin pris en charge est « Copier le courriel » puis Ctrl+V dans un nouveau message. La hauteur des images de largeur fixe et la plupart des adaptations au moteur de Word d’Outlook classique ne sont faites que par la copie. Un utilisateur qui se servait du fichier téléchargé comme papier à lettres dans Outlook classique y a vu les articles sans image décalés et le logo étiré.
 
 Après la copie, l’atelier rappelle de **faire un envoi de test** et de vérifier les liens et les images.
 
