@@ -225,20 +225,38 @@
     return size && size.every(side => side > 0 && side <= 8192) ? size : null;
   }
   const byteAt = (bytes, index) => bytes.charCodeAt(index), word = (bytes, index) => byteAt(bytes, index) << 8 | byteAt(bytes, index + 1);
-  // IHDR de 13 octets en tête ; blocs parcourus jusqu’à la fin d’image : un bloc eXIf (orientation possible), un bloc
-  // qui déborde du fichier ou une fin absente laissent l’image sans hauteur.
+  // IHDR de 13 octets en tête ; blocs parcourus jusqu’à la fin d’image. Un bloc eXIf (que Safari ajoute en réencodant)
+  // est lu comme un en-tête TIFF : une orientation autre que 1 ou illisible, un bloc qui déborde du fichier ou une fin
+  // absente laissent l’image sans hauteur.
   function pngSize(bytes) {
     const long = index => (word(bytes, index) << 16 | word(bytes, index + 2)) >>> 0;
     if (bytes.length < 33 || !bytes.startsWith("\x89PNG\r\n\x1a\n") || long(8) !== 13 || bytes.slice(12, 16) !== "IHDR") return null;
     for (let index = 33; ; ) {
       if (index + 8 > bytes.length) return null;
       const length = long(index), type = bytes.slice(index + 4, index + 8);
-      if (type === "eXIf" || index + 12 + length > bytes.length) return null;
+      if (index + 12 + length > bytes.length) return null;
+      if (type === "eXIf" && exifOrientation(bytes, index + 8, index + 8 + length) !== 1) return null;
       if (type === "IEND") return [long(16), long(20)];
       index += 12 + length;
     }
   }
-  const gifSize = bytes => bytes.length >= 13 && /^GIF8[79]a/.test(bytes.slice(0, 6)) ? [byteAt(bytes, 6) | byteAt(bytes, 7) << 8, byteAt(bytes, 8) | byteAt(bytes, 9) << 8] : null;
+  // Écran logique en tête ; la première image (descripteur 0x2C, après la palette et les extensions) doit le couvrir
+  // exactement : sinon les navigateurs ne s’accordent pas sur la taille affichée, et l’image reste sans hauteur.
+  function gifSize(bytes) {
+    const n = bytes.length, little = index => byteAt(bytes, index) | byteAt(bytes, index + 1) << 8;
+    if (n < 13 || !/^GIF8[79]a/.test(bytes.slice(0, 6))) return null;
+    const size = [little(6), little(8)], flags = byteAt(bytes, 10);
+    let index = 13 + (flags & 0x80 ? 3 * 2 ** ((flags & 7) + 1) : 0);
+    for (;;) {
+      if (index >= n) return null;
+      const block = byteAt(bytes, index);
+      if (block === 0x2c) return index + 9 <= n && little(index + 1) === 0 && little(index + 3) === 0 && little(index + 5) === size[0] && little(index + 7) === size[1] ? size : null;
+      if (block !== 0x21) return null;
+      // Extension : étiquette, puis sous-blocs préfixés par leur longueur, jusqu’au sous-bloc vide.
+      index += 2;
+      for (;;) { if (index >= n) return null; const length = byteAt(bytes, index); index += 1 + length; if (!length) break; }
+    }
+  }
   // Parcours des segments (norme T.81, annexe B) jusqu’au début du balayage ; octets de remplissage 0xFF et marqueurs
   // sans longueur sautés, chaque segment borné avant lecture. Tout segment EXIF, avant ou après le début d’image, est lu.
   function jpegSize(bytes) {

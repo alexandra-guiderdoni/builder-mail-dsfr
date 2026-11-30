@@ -89,6 +89,10 @@ test('la hauteur suit les dimensions décodées d’un GIF et de JPEG valides ; 
         orientationSansValeur: url('jpeg', jpeg.slice(0, 2) + exif(1, {values: 0}) + jpeg.slice(2)), repertoireTronque: url('jpeg', jpeg.slice(0, 2) + exif(1, {announced: 2}) + jpeg.slice(2)),
         sansComposante: url('jpeg', jpeg.slice(0, sof) + '\xff\xc0' + u16(8) + '\x08' + u16(80) + u16(160) + '\x00' + jpeg.slice(sofEnd)), coupeAuBalayage: url('jpeg', jpeg.slice(0, sos + 2)),
         pngCommentaire: url('png', png.slice(0, 33) + chunk('tEXt', 'Comment\x00eXIf') + png.slice(33)),
+        // Bloc eXIf de PNG : un en-tête TIFF sans le préfixe « Exif\0\0 » du JPEG.
+        pngExif1: url('png', png.slice(0, 33) + chunk('eXIf', exif(1).slice(10)) + png.slice(33)), pngExif6: url('png', png.slice(0, 33) + chunk('eXIf', exif(6).slice(10)) + png.slice(33)),
+        // Écran logique de 10 × 10 pour une première image de 90 × 30 : Chromium et WebKit ne l’affichent pas à la même taille.
+        gifEcran: url('gif', (raw => raw.slice(0, 6) + '\x0a\x00\x0a\x00' + raw.slice(10))(atob(gif.split(',')[1]))),
         orientation1II: url('jpeg', jpeg.slice(0, 2) + exif(1, {little: true}) + jpeg.slice(2)), orientation6II: url('jpeg', jpeg.slice(0, 2) + exif(6, {little: true}) + jpeg.slice(2)),
         pngSansFin: url('png', png.slice(0, png.lastIndexOf('IEND') - 4)), pngDebordant: url('png', png.slice(0, 33) + u32(999999) + 'tEXt' + png.slice(33)),
         pngSignature: url('png', '\x89PNH' + png.slice(4)), pngGeant: url('png', png.slice(0, 20) + u32(9000) + png.slice(24)),
@@ -110,13 +114,13 @@ test('la hauteur suit les dimensions décodées d’un GIF et de JPEG valides ; 
     }, GIF_90_30);
     assert.deepEqual(cases.gif.natural, [90, 30]);
     assert.deepEqual(cases.pngCommentaire.natural, [160, 80], 'le PNG à commentaire se décode');
-    for (const name of ['gif', 'jpeg', 'remplissage', 'orientation1', 'orientation1II', 'pngCommentaire']) {
+    for (const name of ['gif', 'jpeg', 'remplissage', 'orientation1', 'orientation1II', 'pngCommentaire', 'pngExif1']) {
       const {natural, height, error} = cases[name];
       assert.equal(error, null, name);
       assert.equal(height, String(Math.round(76 * natural[1] / natural[0])), `${name} : ${natural.join(' × ')} affiché sur 76 pixels`);
     }
     for (const name of ['orientation6', 'orientation6Apres', 'tiffInvalide', 'orientationSansValeur', 'repertoireTronque', 'tronque', 'composantes', 'sansComposante', 'coupeAuBalayage', 'ihdrVide', 'pngExif',
-      'orientation6II', 'pngSansFin', 'pngDebordant', 'pngGeant', 'octetBourre']) {
+      'orientation6II', 'pngSansFin', 'pngDebordant', 'pngGeant', 'octetBourre', 'pngExif6', 'gifEcran']) {
       assert.deepEqual({height: cases[name].height, error: cases[name].error}, {height: null, error: null}, `${name} : pas de hauteur, pas d’erreur`);
     }
     // Signature PNG ou version GIF invalides : le modèle refuse l’image avant la copie, le lecteur d’en-tête n’est pas atteint.
