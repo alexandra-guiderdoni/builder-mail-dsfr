@@ -160,7 +160,9 @@
   // Nom affiché d’un bloc : un article dont l’image est retirée devient « Article sans image » partout où il est désigné.
   // Nombre suivi de son nom accordé : singulier pour un élément, pluriel pour zéro et au-delà.
   const quantity = (n, singular, plural = `${singular}s`) => `${n} ${n === 1 ? singular : plural}`;
-  const blockLabel = block => block.component === "mail-31" && !imageSource(block, "f0") ? "Article sans image" : component(block.component).label;
+  // Raccourci de la liste des composants : l’article avec vignette, image déjà retirée, comme après « Retirer l’image ».
+  const TEXT_ARTICLE = "mail-31-sans-image", TEXT_ARTICLE_LABEL = "Article sans image";
+  const blockLabel = block => block.component === "mail-31" && !imageSource(block, "f0") ? TEXT_ARTICLE_LABEL : component(block.component).label;
   function localImage(block, key, value) {
     block.values[key] = value;
     if (block.remoteImages) { delete block.remoteImages[key]; if (!Object.keys(block.remoteImages).length) delete block.remoteImages; }
@@ -175,8 +177,6 @@
     return value;
   }
   const id = () => crypto.randomUUID();
-  // Raccourci de la liste des composants : l’article avec vignette, image déjà retirée, comme après « Retirer l’image ».
-  const TEXT_ARTICLE = "mail-31-sans-image";
   function createBlock(index) {
     if (index === TEXT_ARTICLE) { const block = createBlock("mail-31"); localImage(block, "f0", ""); block.values.f1 = ""; return block; }
     const definition = component(typeof index === "number" ? `mail-${String(index).padStart(2, "0")}` : index);
@@ -214,5 +214,5 @@
     component(value.component).fields.filter(f => f.type === "text").forEach((f, i) => { if (strings[i] !== undefined) value.values[f.key] = strings[i]; });
     return value;
   }
-  A.Model = Object.freeze({copy, document, library, block, blocks, component, image, imageSource, blockLabel, quantity, localImage, versions, url, checkUrl, urlMessages: URL_MESSAGES, id, textArticle: TEXT_ARTICLE, createBlock, create, clone, hasDate, uniqueName, derive, initial, setTexts});
+  A.Model = Object.freeze({copy, document, library, block, blocks, component, image, imageSource, blockLabel, quantity, localImage, versions, url, checkUrl, urlMessages: URL_MESSAGES, id, textArticle: TEXT_ARTICLE, textArticleLabel: TEXT_ARTICLE_LABEL, createBlock, create, clone, hasDate, uniqueName, derive, initial, setTexts});
 })();

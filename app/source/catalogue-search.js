@@ -59,12 +59,15 @@
   });
   const fold = text => String(text).toLocaleLowerCase("fr").normalize("NFD").replace(/\p{M}/gu, "")
     .replaceAll("œ", "oe").replaceAll("æ", "ae").replace(/[-‐‑–'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  // « sans image », « sans photo »… forment un seul mot, d’un côté comme de l’autre : « sans photo » trouve l’article
+  // sans image, mais « image » ou « photo sans texte » ne le trouvent pas. Le mot réuni ne contient aucun mot courant.
+  const absence = text => text.replace(/\bsans (?:images?|photos?|vignettes?|illustrations?|visuels?)\b/gu, "sanszz");
   // Un pluriel saisi (« photos ») retrouve le singulier du catalogue.
-  const tokens = query => fold(query).split(" ").filter(Boolean).map(t => t.length > 3 ? t.replace(/[sx]$/u, "") : t);
+  const tokens = query => absence(fold(query)).split(" ").filter(Boolean).map(t => t.length > 3 ? t.replace(/[sx]$/u, "") : t);
   function filter(components, query) {
     const words = tokens(query);
     return components.filter(c => {
-      const haystack = fold(`${c.family} ${c.label} ${SYNONYMS[c.id] || c.keywords || ""}`);
+      const haystack = absence(fold(`${c.family} ${c.label} ${SYNONYMS[c.id] || c.keywords || ""}`));
       return words.every(word => haystack.includes(word));
     });
   }
@@ -73,9 +76,9 @@
   function entries(components) {
     const article = components.find(c => c.id === "mail-31");
     if (!article) return components;
-    const shortcut = {id: A.Model.textArticle, family: article.family, label: "Article sans image", component: "mail-31",
-      // Pas de « photo » ni de « vignette » : chaque mot est cherché seul, et « photo sans texte » le trouverait à tort.
-      keywords: "actualité brève billet news carte texte seul lire la suite"};
+    const shortcut = {id: A.Model.textArticle, family: article.family, label: A.Model.textArticleLabel, component: "mail-31",
+      // Pas de « photo » ni de « vignette » seuls : chaque mot est cherché seul, et « photo sans texte » le trouverait.
+      keywords: "actualité brève billet news carte texte seul sans photo sans vignette lire la suite"};
     return components.flatMap(c => c === article ? [c, shortcut] : [c]);
   }
   // Nombre de composants distincts parmi des entrées.
