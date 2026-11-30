@@ -1,5 +1,13 @@
 # Historique des livraisons
 
+## 30 novembre 2026 - Outlook classique : logo Marianne à ses proportions
+
+- **Logo étiré :** un utilisateur d’Office LTSC 2021 voyait le logo Marianne un peu déformé dans Outlook classique, plus haut que large. Word ignore `height:auto` : il garde la largeur demandée et reprend la hauteur physique du fichier. Le PNG du logo mesure 152 × 132 pixels à 144 ppp ; Outlook l’a écrit en 76 × 88 au lieu de 76 × 66. La copie donne maintenant à toute image incorporée de largeur fixe sa hauteur proportionnelle, lue dans l’en-tête du fichier (PNG, GIF, JPEG), sans jamais l’arrondir à zéro. Les images fluides, dont la largeur suit leur colonne ou change sur mobile, n’en reçoivent pas ; une orientation EXIF autre que 1 ou un en-tête incohérent non plus. Les navigateurs gardent la même taille : `height:auto` y prime sur l’attribut.
+- **Vérifié dans Outlook classique 16.0.20625 (Microsoft 365) :** en-tête et pied de page collés, logo en 76 × 66 avant comme après ce correctif ; cette version ne reproduisait pas le défaut.
+- **Non vérifié :** Outlook classique d’Office LTSC 2021 (16.0.14332), où le défaut a été constaté. La correction y sera confirmée par l’utilisateur.
+- **Non vérifié :** une messagerie qui retirerait `height:auto` tout en réduisant un logo par `max-width:100%` l’afficherait avec la hauteur de l’attribut ; aucune n’a été observée le faire.
+- **Papier à lettres :** le guide précise que le chemin pris en charge pour Outlook est « Copier le courriel » puis Ctrl+V. La hauteur des images et la plupart des adaptations à Word ne sont faites que par la copie ; utilisé comme papier à lettres, le fichier téléchargé a montré à l’utilisateur des articles sans image décalés et un logo étiré.
+
 ## 28 novembre 2026 - Outlook classique : cadre continu, contenu et courriel centrés, titre à sa taille (#257)
 
 - **Cadre interrompu :** dans Outlook classique pour Windows, un espace blanc séparait chaque bloc du suivant, les filets latéraux s’arrêtaient à chaque bloc et le filet du haut de l’en-tête était détaché. Outlook classique crée un paragraphe vide entre deux tableaux qui se suivent ; il en rapportait un entre chacun des sept blocs. Pour lui seul, les tableaux qui se suivent deviennent les lignes d’un même tableau.

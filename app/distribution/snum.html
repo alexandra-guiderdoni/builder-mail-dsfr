@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- PDG-LARGE-FILE-JUSTIFICATION: page autonome générée ; parseur, moteur et ressources incorporés depuis les sources séparées. -->
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-R2oquwKV5hf03zPUnh8vDwhcWKNCwtq6h/TB4DZzfhg=' 'sha256-QNfN0u42PDHx6bt7YqIlJW6Kid7exIZpQ+DaZHis43Y=';style-src 'unsafe-inline';img-src data: blob:;frame-src blob:;base-uri 'none';form-action 'none';connect-src 'none';worker-src 'none'"><title>Collecte SNUM · Convertisseur de courriels</title><style>:root { color-scheme:light; font:100%/1.5 Arial,Helvetica,sans-serif; color:#161616; background:#f6f6f6; }
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-R2oquwKV5hf03zPUnh8vDwhcWKNCwtq6h/TB4DZzfhg=' 'sha256-Z8FMS1gezTlbvtFhvIaEb1VG8w2ym4YyasGAhy3Smco=';style-src 'unsafe-inline';img-src data: blob:;frame-src blob:;base-uri 'none';form-action 'none';connect-src 'none';worker-src 'none'"><title>Collecte SNUM · Convertisseur de courriels</title><style>:root { color-scheme:light; font:100%/1.5 Arial,Helvetica,sans-serif; color:#161616; background:#f6f6f6; }
 * { box-sizing:border-box; } body { margin:0; } button,input,select,textarea { font:inherit; }
 header { display:flex; justify-content:space-between; gap:24px; background:#fff; border-top:6px solid #000091; border-bottom:1px solid #ddd; padding:24px 3vw; }
 h1 { margin:0 0 8px; color:#000091; font-size:1.9rem; line-height:1.25; } h2 { font-size:1.25rem; margin:0 0 18px; } h3 { font-size:1.15rem; margin:0 0 8px; }
@@ -485,6 +485,111 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
       const left = pixels(image.style.marginLeft), top = pixels(image.style.marginTop), bare = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].every(side => !(Number.parseFloat(cell.style[side]) > 0));
       if ((left > 0 || top > 0) && bare && !/mso-padding-alt/i.test(style)) cell.setAttribute("style", style + ";mso-padding-alt:" + top + "px 0 0 " + left + "px;");
     }
+    // Word ignore height:auto : il garde la largeur demandée et reprend la hauteur physique du fichier. Le logo
+    // Marianne, 152 × 132 pixels à 144 ppp, était étiré en 76 × 88. Une image incorporée de largeur fixe reçoit sa
+    // hauteur proportionnelle en attribut ; height:auto, écrit plus haut, prime toujours dans les navigateurs.
+    // Une image fluide (largeur CSS en pourcentage ou automatique, ou classe du gabarit qui la redimensionne sur mobile,
+    // comme wlkm-cl et img-max) reste sans hauteur : une messagerie qui retirerait height:auto en gardant sa largeur
+    // variable la déformerait. Seules les variantes claire et sombre du logo portent une classe sans effet de largeur.
+    for (const image of doc.images) {
+      const width = image.getAttribute("width"), css = image.style.width, resized = [...image.classList].some(name => !/^hide-(black|white)$/.test(name));
+      if (!/^[1-9]\d*$/.test(width || "") || image.hasAttribute("height") || (css && css !== width + "px") || resized) continue;
+      const size = naturalSize(image.getAttribute("src") || "");
+      if (size) image.setAttribute("height", String(Math.max(1, Math.round(Number(width) * size[1] / size[0]))));
+    }
+  }
+  // Dimensions d’une image incorporée, lues dans son en-tête sans la décoder : PNG, GIF et JPEG, formats que l’atelier
+  // produit. Au moindre doute, null : l’image reste sans hauteur, comme avant. Une orientation EXIF autre que 1, ou
+  // illisible, est un doute : la rotation appliquée par chaque lecteur n’est pas connue ici.
+  function naturalSize(src) {
+    const found = /^data:image\/(png|gif|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(src);
+    if (!found) return null;
+    let bytes; try { bytes = atob(found[2]); } catch { return null; }
+    const size = found[1] === "png" ? pngSize(bytes) : found[1] === "gif" ? gifSize(bytes) : jpegSize(bytes);
+    // Bornes de l’atelier pour une image importée : 8192 pixels par côté (shared/image-files.js).
+    return size && size.every(side => side > 0 && side <= 8192) ? size : null;
+  }
+  const byteAt = (bytes, index) => bytes.charCodeAt(index), word = (bytes, index) => byteAt(bytes, index) << 8 | byteAt(bytes, index + 1);
+  // IHDR de 13 octets en tête ; blocs parcourus jusqu’à la fin d’image. Un bloc eXIf (que Safari ajoute en réencodant)
+  // est lu comme un en-tête TIFF : une orientation autre que 1 ou illisible, un bloc qui déborde du fichier ou une fin
+  // absente laissent l’image sans hauteur.
+  function pngSize(bytes) {
+    const long = index => (word(bytes, index) << 16 | word(bytes, index + 2)) >>> 0;
+    if (bytes.length < 33 || !bytes.startsWith("\x89PNG\r\n\x1a\n") || long(8) !== 13 || bytes.slice(12, 16) !== "IHDR") return null;
+    for (let index = 33; ; ) {
+      if (index + 8 > bytes.length) return null;
+      const length = long(index), type = bytes.slice(index + 4, index + 8);
+      if (index + 12 + length > bytes.length) return null;
+      if (type === "eXIf" && exifOrientation(bytes, index + 8, index + 8 + length) !== 1) return null;
+      if (type === "IEND") return [long(16), long(20)];
+      index += 12 + length;
+    }
+  }
+  // Écran logique en tête ; la première image (descripteur 0x2C, après la palette et les extensions) doit le couvrir
+  // exactement : sinon les navigateurs ne s’accordent pas sur la taille affichée, et l’image reste sans hauteur.
+  function gifSize(bytes) {
+    const n = bytes.length, little = index => byteAt(bytes, index) | byteAt(bytes, index + 1) << 8;
+    if (n < 13 || !/^GIF8[79]a/.test(bytes.slice(0, 6))) return null;
+    const size = [little(6), little(8)], flags = byteAt(bytes, 10);
+    let index = 13 + (flags & 0x80 ? 3 * 2 ** ((flags & 7) + 1) : 0);
+    for (;;) {
+      if (index >= n) return null;
+      const block = byteAt(bytes, index);
+      if (block === 0x2c) return index + 9 <= n && little(index + 1) === 0 && little(index + 3) === 0 && little(index + 5) === size[0] && little(index + 7) === size[1] ? size : null;
+      if (block !== 0x21) return null;
+      // Extension : étiquette, puis sous-blocs préfixés par leur longueur, jusqu’au sous-bloc vide.
+      index += 2;
+      for (;;) { if (index >= n) return null; const length = byteAt(bytes, index); index += 1 + length; if (!length) break; }
+    }
+  }
+  // Parcours des segments (norme T.81, annexe B) jusqu’au début du balayage ; octets de remplissage 0xFF et marqueurs
+  // sans longueur sautés, chaque segment borné avant lecture. Tout segment EXIF, avant ou après le début d’image, est lu.
+  function jpegSize(bytes) {
+    const n = bytes.length; let index = 2, size = null;
+    if (n < 4 || word(bytes, 0) !== 0xffd8) return null;
+    for (;;) {
+      if (index >= n || byteAt(bytes, index) !== 0xff) return null;
+      while (index < n && byteAt(bytes, index) === 0xff) index++;
+      if (index >= n) return null;
+      const marker = byteAt(bytes, index++);
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) continue;
+      // 0xFF00 n’existe que dans les données compressées : hors balayage, l’en-tête est incohérent.
+      if (marker === 0x00) return null;
+      // Fin d’image avant le balayage : en-tête incomplet.
+      if (marker === 0xd9 || index + 2 > n) return null;
+      const length = word(bytes, index);
+      if (length < 2 || index + length > n) return null;
+      // Début du balayage, segment complet : les dimensions sont connues, ou jamais.
+      if (marker === 0xda) return size;
+      if (marker === 0xe1 && length >= 8 && bytes.slice(index + 2, index + 8) === "Exif\0\0" && exifOrientation(bytes, index + 8, index + length) !== 1) return null;
+      // Débuts d’image : C0 à CF, sauf C4 (tables de Huffman), C8 (réservé) et CC (codage arithmétique). Le segment
+      // compte 8 octets puis 3 par composante (tableau B.2).
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+        const components = byteAt(bytes, index + 7);
+        if (size || length < 11 || components < 1 || length !== 8 + 3 * components) return null;
+        size = [word(bytes, index + 5), word(bytes, index + 3)];
+      }
+      index += length;
+    }
+  }
+  // Orientation du premier répertoire TIFF d’un segment EXIF : 1 si absente ; 0, illisible, si l’en-tête TIFF
+  // (ordre des octets, nombre 42) ou le répertoire sont invalides.
+  function exifOrientation(bytes, start, end) {
+    if (start + 8 > end) return 0;
+    const order = bytes.slice(start, start + 2); if (order !== "II" && order !== "MM") return 0;
+    const short = index => order === "II" ? byteAt(bytes, index) | byteAt(bytes, index + 1) << 8 : word(bytes, index);
+    const long = index => order === "II" ? (short(index) | short(index + 2) << 16) >>> 0 : (word(bytes, index) << 16 | word(bytes, index + 2)) >>> 0;
+    if (short(start + 2) !== 42) return 0;
+    const directory = start + long(start + 4);
+    if (directory + 2 > end) return 0;
+    const count = short(directory);
+    // Le répertoire entier doit tenir dans le segment ; l’orientation est un seul SHORT (type 3, une valeur).
+    if (directory + 2 + count * 12 > end) return 0;
+    for (let entry = 0; entry < count; entry++) {
+      const at = directory + 2 + entry * 12;
+      if (short(at) === 0x0112) return short(at + 2) === 3 && long(at + 4) === 1 ? short(at + 8) : 0;
+    }
+    return 1;
   }
   function exportHtml(value) {
     const doc = new DOMParser().parseFromString(html(value), "text/html");
