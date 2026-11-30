@@ -1,5 +1,10 @@
 # Historique des livraisons
 
+## 30 novembre 2026 - « Article sans image » dans la liste des composants
+
+- **Article introuvable :** un utilisateur ne trouvait pas « Article sans image » dans la liste des composants et dupliquait celui de l’exemple. Il manquait dans la liste : on l’obtenait par « Retirer l’image » sur un article avec vignette, ou en dupliquant un article des exemples. La liste le propose maintenant, juste après « Article avec vignette et lien », dans la même famille ; la recherche le trouve par « sans image », « sans photo », « sans vignette » ou « texte seul », mais pas par « image » ni « photo » cherchés seuls. Il ajoute ce même article, image déjà retirée, avec son aperçu sans vignette.
+- **Catalogue inchangé :** les 52 composants, leur HTML et le format des compositions ne changent pas. La liste a 53 lignes ; les compteurs restent sur 52, le raccourci comptant comme l’article qu’il crée.
+
 ## 30 novembre 2026 - Outlook classique : logo Marianne à ses proportions
 
 - **Logo étiré :** un utilisateur d’Office LTSC 2021 voyait le logo Marianne un peu déformé dans Outlook classique, plus haut que large. Word ignore `height:auto` : il garde la largeur demandée et reprend la hauteur physique du fichier. Le PNG du logo mesure 152 × 132 pixels à 144 ppp ; Outlook l’a écrit en 76 × 88 au lieu de 76 × 66. La copie donne maintenant à toute image incorporée de largeur fixe sa hauteur proportionnelle, lue dans l’en-tête du fichier (PNG, GIF, JPEG), sans jamais l’arrondir à zéro. Les images fluides, dont la largeur suit leur colonne ou change sur mobile, n’en reçoivent pas ; une orientation EXIF autre que 1 ou un en-tête incohérent non plus. Les navigateurs gardent la même taille : `height:auto` y prime sur l’attribut.

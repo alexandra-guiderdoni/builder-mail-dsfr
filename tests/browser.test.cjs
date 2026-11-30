@@ -30,7 +30,7 @@ test('parcours complet par les contrôles : bibliothèque, identités, modèles,
   try {
     const {page, context, observations: {errors, requests}} = await open(browser, {offline: true, permissions: ['clipboard-read', 'clipboard-write']});
     await page.frameLocator('#preview').locator('img').first().waitFor({state: 'visible'});
-    assert.equal(await page.locator('#catalogue option').count(), 52);
+    assert.equal(await page.locator('#catalogue option').count(), 53); // 52 composants et le raccourci « Article sans image »
     await page.locator('#document-name').fill('Composition de recette');
     await page.locator('#block-editor textarea').first().fill('Service de recette');
     await expand(page, 'Mes modèles'); await page.locator('#template-name').fill('Modèle de recette'); await click(page, '[data-action=save-template]');

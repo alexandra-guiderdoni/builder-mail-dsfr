@@ -59,14 +59,33 @@
   });
   const fold = text => String(text).toLocaleLowerCase("fr").normalize("NFD").replace(/\p{M}/gu, "")
     .replaceAll("œ", "oe").replaceAll("æ", "ae").replace(/[-‐‑–'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  // « sans image », « sans photo »… forment un seul mot, d’un côté comme de l’autre : « sans photo » trouve l’article
+  // sans image, mais « image » ou « photo sans texte » ne le trouvent pas. Le mot réuni ne contient aucun mot courant.
+  // « sans-image » et « sans l’image » arrivent ici en « sansimage » et « sans limage » : le pli retire tiret et apostrophe.
+  const ABSENT = "images?|photos?|vignettes?|illustrations?|visuels?";
+  const absence = text => text.replace(new RegExp(`\\bsans ?(?:l ?)?(?:${ABSENT})\\b`, "gu"), "sanszz");
+  // Pendant la frappe, le dernier mot tapé après « sans » peut n’être que le début de l’un d’eux (« Article sans ima »).
+  const typing = text => text.replace(/\bsans (?:l ?)?(\p{L}+)$/u, (whole, start) => ["image", "photo", "vignette", "illustration", "visuel"].some(word => word.startsWith(start)) ? "sanszz" : whole);
   // Un pluriel saisi (« photos ») retrouve le singulier du catalogue.
-  const tokens = query => fold(query).split(" ").filter(Boolean).map(t => t.length > 3 ? t.replace(/[sx]$/u, "") : t);
+  const tokens = query => typing(absence(fold(query))).split(" ").filter(Boolean).map(t => t.length > 3 ? t.replace(/[sx]$/u, "") : t);
   function filter(components, query) {
     const words = tokens(query);
     return components.filter(c => {
-      const haystack = fold(`${c.family} ${c.label} ${SYNONYMS[c.id] || ""}`);
+      const haystack = absence(fold(`${c.family} ${c.label} ${SYNONYMS[c.id] || c.keywords || ""}`));
       return words.every(word => haystack.includes(word));
     });
   }
-  A.CatalogueSearch = Object.freeze({fold, filter, synonyms: SYNONYMS});
+  // Entrées de la liste : les composants du catalogue, et « Article sans image » rangé après l’article avec vignette.
+  // Le raccourci n’est pas un composant : il crée mail-31 et compte comme lui.
+  function entries(components) {
+    const article = components.find(c => c.id === "mail-31");
+    if (!article) return components;
+    const shortcut = {id: A.Model.textArticle, family: article.family, label: A.Model.textArticleLabel, component: "mail-31",
+      // Pas de « photo » ni de « vignette » seuls : chaque mot est cherché seul, et « photo sans texte » le trouverait.
+      keywords: "actualité brève billet news carte texte seul sans photo sans vignette lire la suite"};
+    return components.flatMap(c => c === article ? [c, shortcut] : [c]);
+  }
+  // Nombre de composants distincts parmi des entrées.
+  const count = list => new Set(list.map(c => c.component || c.id)).size;
+  A.CatalogueSearch = Object.freeze({fold, filter, entries, count, synonyms: SYNONYMS});
 })();
