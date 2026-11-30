@@ -13,11 +13,11 @@ async function session(run) {
   finally { await browser.close(); }
 }
 
-test('le catalogue regroupe ses 52 options par famille, sans préfixe répété', () => session(async ({page}) => {
+test('le catalogue regroupe ses 52 composants et le raccourci « Article sans image » par famille, sans préfixe répété', () => session(async ({page}) => {
   const groups = await page.locator('#catalogue optgroup').evaluateAll(nodes => nodes.map(g => ({label: g.label, options: g.querySelectorAll('option').length})));
   const families = await page.evaluate(() => [...new Set(MailBuilder.catalog.components.map(c => c.family))]);
   assert.deepEqual(groups.map(g => g.label), families);
-  assert.equal(groups.reduce((n, g) => n + g.options, 0), 52);
+  assert.equal(groups.reduce((n, g) => n + g.options, 0), 53);
   assert.equal(await page.locator('#catalogue > option').count(), 0);
   const texts = await page.locator('#catalogue option').evaluateAll(nodes => nodes.map(n => n.textContent));
   assert.deepEqual(texts.filter(t => t.includes(' — ')), []);

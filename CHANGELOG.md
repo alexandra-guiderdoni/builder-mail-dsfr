@@ -1,5 +1,10 @@
 # Historique des livraisons
 
+## 30 novembre 2026 - « Article sans image » dans la liste des composants
+
+- **Article introuvable :** un utilisateur ne trouvait pas « Article sans image » dans la liste des composants et dupliquait celui de l’exemple. Il n’existait qu’après « Retirer l’image » sur un article avec vignette. La liste le propose maintenant, juste après « Article avec vignette et lien », dans la même famille ; la recherche le trouve par « sans image » ou « texte seul ». Il ajoute ce même article, image déjà retirée, avec son aperçu sans vignette.
+- **Catalogue inchangé :** les 52 composants, leur HTML et le format des compositions ne changent pas. La liste a 53 lignes ; les compteurs restent sur 52, le raccourci comptant comme l’article qu’il crée.
+
 ## 28 novembre 2026 - Outlook classique : cadre continu, contenu et courriel centrés, titre à sa taille (#257)
 
 - **Cadre interrompu :** dans Outlook classique pour Windows, un espace blanc séparait chaque bloc du suivant, les filets latéraux s’arrêtaient à chaque bloc et le filet du haut de l’en-tête était détaché. Outlook classique crée un paragraphe vide entre deux tableaux qui se suivent ; il en rapportait un entre chacun des sept blocs. Pour lui seul, les tableaux qui se suivent deviennent les lignes d’un même tableau.

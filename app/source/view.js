@@ -81,7 +81,7 @@
   }
   // L’aide décrit la même destination DOM que l’ajout, avant que A.selected désigne le nouveau bloc.
   function catalogueAddHelp() {
-    const select = get("catalogue"), component = A.catalog.components.find(c => c.id === select.value);
+    const select = get("catalogue"), component = A.CatalogueSearch.entries(A.catalog.components).find(c => c.id === select.value);
     const blocks = A.doc().blocks, active = get("block-list").querySelector('[aria-pressed="true"]')?.dataset.select;
     const index = blocks.findIndex(b => b.id === active);
     const choice = component ? `Composant choisi : « ${component.label} ».` : select.options.length ? "Choisissez un composant dans la liste." : "Aucun composant ne correspond à la recherche.";
@@ -161,12 +161,12 @@
   const narrowWindow = window.matchMedia("(max-width: 575px)");
   narrowWindow.addEventListener("change", () => catalogue());
   function catalogue() {
-    const select = get("catalogue"), previous = select.value, visible = A.CatalogueSearch.filter(A.catalog.components, get("catalogue-search").value);
+    const select = get("catalogue"), previous = select.value, visible = A.CatalogueSearch.filter(A.CatalogueSearch.entries(A.catalog.components), get("catalogue-search").value);
     const families = [...new Set(visible.map(c => c.family))];
     select.innerHTML = families.map(f => `<optgroup label="${esc(f)}">${visible.filter(c => c.family === f).map(c => option(c.id, c.label)).join("")}</optgroup>`).join("");
     select.size = narrowWindow.matches ? 1 : Math.max(2, visible.length + families.length);
     if (visible.some(c => c.id === previous)) select.value = previous;
-    get("catalogue-count").textContent = `${A.Model.quantity(visible.length, "composant")} sur ${A.catalog.components.length}`;
+    get("catalogue-count").textContent = `${A.Model.quantity(A.CatalogueSearch.count(visible), "composant")} sur ${A.catalog.components.length}`;
     catalogPreview();
   }
   // Aperçu d’un composant avant insertion : une composition jetable d’un seul bloc, jamais enregistrée.
@@ -183,7 +183,7 @@
   function announceCatalogueCount() {
     clearTimeout(announceTimer);
     announceTimer = setTimeout(() => {
-      const n = get("catalogue").options.length, total = A.catalog.components.length;
+      const n = A.CatalogueSearch.count([...get("catalogue").options].map(o => ({id: o.value === A.Model.textArticle ? "mail-31" : o.value}))), total = A.catalog.components.length;
       get("catalogue-status").textContent = n === 0 ? `Aucun composant trouvé sur ${total}.` : `${n} composant${n > 1 ? "s" : ""} trouvé${n > 1 ? "s" : ""} sur ${total}.`;
     }, ANNOUNCE_DELAY);
   }

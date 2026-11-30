@@ -46,6 +46,9 @@ Fin : bonne origine, bonne composition et point de départ observés.
    le résultat voulu**, puis vérifier la sélection et le bloc d’insertion avant
    d’activer l’ajout. Un seul résultat visible n’est pas une sélection garantie.
    Contrôler le composant ajouté, son emplacement et le nouveau compte de blocs.
+   La liste porte 53 lignes pour 52 composants : « Article sans image », rangé
+   après « Article avec vignette et lien », ajoute ce même composant (mail-31)
+   image déjà retirée. Les compteurs le comptent comme mail-31.
 3. Pour déplacer, dupliquer ou retirer, identifier le bloc et ses voisins ;
    observer ensuite l’ordre, le compte et la sélection. Dans une recette avec
    données jetables, tester le retrait et son annulation si demandés, puis

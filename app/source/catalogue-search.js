@@ -56,6 +56,7 @@
     "mail-49": "se désabonner unsubscribe désinscription résilier stop",
     "mail-50": "préférences abonnement inscription newsletter gérer",
     "mail-51": "fin conclusion remerciements formule de politesse signature texte de fin",
+    "mail-31-sans-image": "actualité brève billet news carte texte seul sans vignette sans photo lire la suite",
   });
   const fold = text => String(text).toLocaleLowerCase("fr").normalize("NFD").replace(/\p{M}/gu, "")
     .replaceAll("œ", "oe").replaceAll("æ", "ae").replace(/[-‐‑–'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -68,5 +69,15 @@
       return words.every(word => haystack.includes(word));
     });
   }
-  A.CatalogueSearch = Object.freeze({fold, filter, synonyms: SYNONYMS});
+  // Entrées de la liste : les composants du catalogue, et « Article sans image » rangé après l’article avec vignette.
+  // Le raccourci n’est pas un composant : il crée mail-31 et compte comme lui.
+  function entries(components) {
+    const article = components.find(c => c.id === "mail-31");
+    if (!article) return components;
+    const shortcut = {id: A.Model.textArticle, family: article.family, label: "Article sans image", component: "mail-31"};
+    return components.flatMap(c => c === article ? [c, shortcut] : [c]);
+  }
+  // Nombre de composants distincts parmi des entrées.
+  const count = list => new Set(list.map(c => c.component || c.id)).size;
+  A.CatalogueSearch = Object.freeze({fold, filter, entries, count, synonyms: SYNONYMS});
 })();

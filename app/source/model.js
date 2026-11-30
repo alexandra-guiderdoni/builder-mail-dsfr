@@ -175,7 +175,10 @@
     return value;
   }
   const id = () => crypto.randomUUID();
+  // Raccourci de la liste des composants : l’article avec vignette, image déjà retirée, comme après « Retirer l’image ».
+  const TEXT_ARTICLE = "mail-31-sans-image";
   function createBlock(index) {
+    if (index === TEXT_ARTICLE) { const block = createBlock("mail-31"); localImage(block, "f0", ""); block.values.f1 = ""; return block; }
     const definition = component(typeof index === "number" ? `mail-${String(index).padStart(2, "0")}` : index);
     return {id: id(), component: definition.id, values: Object.fromEntries(definition.fields.map(f => [f.key, f.default])), source: ""};
   }
@@ -211,5 +214,5 @@
     component(value.component).fields.filter(f => f.type === "text").forEach((f, i) => { if (strings[i] !== undefined) value.values[f.key] = strings[i]; });
     return value;
   }
-  A.Model = Object.freeze({copy, document, library, block, blocks, component, image, imageSource, blockLabel, quantity, localImage, versions, url, checkUrl, urlMessages: URL_MESSAGES, id, createBlock, create, clone, hasDate, uniqueName, derive, initial, setTexts});
+  A.Model = Object.freeze({copy, document, library, block, blocks, component, image, imageSource, blockLabel, quantity, localImage, versions, url, checkUrl, urlMessages: URL_MESSAGES, id, textArticle: TEXT_ARTICLE, createBlock, create, clone, hasDate, uniqueName, derive, initial, setTexts});
 })();

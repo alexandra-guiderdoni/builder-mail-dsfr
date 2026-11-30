@@ -36,7 +36,8 @@ test('le nombre de résultats est annoncé une seule fois, après une pause dans
   await page.clock.runFor(DELAY - 100 - 1);
   assert.deepEqual(await announcements(page), [], `rien avant ${DELAY} ms de repos`);
   await page.clock.runFor(2);
-  const count = await page.locator('#catalogue option').count();
+  // Le raccourci « Article sans image » compte comme l’article avec vignette qu’il crée.
+  const count = await page.locator('#catalogue option:not([value="mail-31-sans-image"])').count();
   assert(count > 1);
   assert.deepEqual(await announcements(page), [`${count} composants trouvés sur 52.`]);
   assert.equal(await page.locator('#catalogue-status').textContent(), `${count} composants trouvés sur 52.`);
