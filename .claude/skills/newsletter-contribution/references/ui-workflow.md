@@ -46,9 +46,12 @@ Fin : bonne origine, bonne composition et point de départ observés.
    le résultat voulu**, puis vérifier la sélection et le bloc d’insertion avant
    d’activer l’ajout. Un seul résultat visible n’est pas une sélection garantie.
    Contrôler le composant ajouté, son emplacement et le nouveau compte de blocs.
-   La liste porte 53 lignes pour 52 composants : « Article sans vignette, avec lien », rangé
-   après « Article avec vignette et lien », ajoute ce même composant (mail-31)
-   vignette déjà retirée. Les compteurs le comptent comme mail-31.
+   La liste porte 54 lignes pour 52 composants : « Article sans vignette », rangé
+   après « Article avec vignette », ajoute ce même composant (mail-30) vignette
+   déjà retirée ; « Article sans vignette, avec lien », rangé après « Article
+   avec vignette et lien », fait de même pour mail-31. Les compteurs comptent
+   chaque raccourci comme son composant. « Retirer la vignette » transforme de
+   même un bloc existant de l’un ou l’autre.
 3. Pour déplacer, dupliquer ou retirer, identifier le bloc et ses voisins ;
    observer ensuite l’ordre, le compte et la sélection. Dans une recette avec
    données jetables, tester le retrait et son annulation si demandés, puis

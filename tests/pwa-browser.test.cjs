@@ -85,7 +85,7 @@ test('deux installations web sur la même origine conservent chacune leur cache 
     const other = await context.newPage(); await other.goto(origin + '/b/'); await other.waitForFunction(() => window.MailBuilder?.ready && !!navigator.serviceWorker.controller);
     const keys = await other.evaluate(() => caches.keys()); assert.equal(keys.length, 2);
     await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }); await assert.rejects(fetch(origin));
-    for (const tab of [page, other]) { await tab.reload(); await tab.waitForFunction(() => window.MailBuilder?.ready); assert.equal(await tab.locator('#catalogue option').count(), 53); }
+    for (const tab of [page, other]) { await tab.reload(); await tab.waitForFunction(() => window.MailBuilder?.ready); assert.equal(await tab.locator('#catalogue option').count(), 54); }
     await fs.writeFile(path.join(evidence, 'pwa-scopes.json'), JSON.stringify({separateScopes: true, cacheCount: keys.length, serverStopped: true, bothReloadedOffline: true}, null, 2));
   } finally { if (server?.listening) await new Promise(resolve => server.close(resolve)); await browser.close(); }
 });

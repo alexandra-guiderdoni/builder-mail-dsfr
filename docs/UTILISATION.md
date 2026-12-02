@@ -27,6 +27,13 @@ vignette déjà retirée. Un article avec vignette et lien peut aussi devenir
 directement son lien ; les autres textes restent éditables dans ce même bloc.
 Charger une nouvelle vignette rétablit la présentation avec vignette.
 
+De même, **« Article sans vignette »** suit **« Article avec vignette »** dans la liste
+et ajoute cet article vignette déjà retirée. Un article avec vignette peut aussi
+le devenir avec le bouton « Retirer la vignette », que l’image vienne de
+l’ordinateur ou d’une adresse en ligne. Son titre reste sans lien ; surtitre,
+auteur, date et lien source facultatif sont conservés. Charger une nouvelle
+vignette rétablit la présentation avec vignette.
+
 Le composant **« Gestion des abonnements »** accepte deux liens supplémentaires
 avec « Ajouter un lien ». Ils suivent le premier lien, séparés par une barre
 verticale, avec le cadre, la police et la couleur du pied de page du catalogue.

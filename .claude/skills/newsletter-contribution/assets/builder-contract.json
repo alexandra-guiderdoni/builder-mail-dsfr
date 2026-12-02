@@ -65,5 +65,29 @@
       1,
       2
     ]
+  },
+  "variants": {
+    "mail-30": {
+      "images": 0,
+      "links": 0,
+      "order": [
+        "f2",
+        "f3",
+        "f4",
+        "f5"
+      ],
+      "label": "Article sans vignette"
+    },
+    "mail-31": {
+      "images": 0,
+      "links": 1,
+      "order": [
+        "f2",
+        "f4",
+        "f5",
+        "f6"
+      ],
+      "label": "Article sans vignette, avec lien"
+    }
   }
 }

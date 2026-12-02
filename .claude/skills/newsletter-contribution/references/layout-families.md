@@ -80,7 +80,9 @@ Sans image disponible, comparer les variantes textuelles avant de composer.
 
 ## Cartes — 30 à 33 et 46
 
-- `30` : article avec vignette ; son titre n’a pas de destination native.
+- `30` : article avec vignette ; son titre n’a pas de destination native. Sans
+  vignette (`f0` et `f1` vides), il devient « Article sans vignette » : surtitre,
+  titre, auteur et date, sans image ni lien sur le titre.
 - `31` : article avec vignette et titre cliquable. Sa variante sans vignette
   exige la capacité dédiée ; charger `references/editorial-template.md` pour ce cas.
 - `32` : appel à contribution illustré ; `33` ajoute un bouton.

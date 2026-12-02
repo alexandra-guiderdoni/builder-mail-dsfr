@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- PDG-LARGE-FILE-JUSTIFICATION: page autonome générée ; parseur, moteur et ressources incorporés depuis les sources séparées. -->
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-R2oquwKV5hf03zPUnh8vDwhcWKNCwtq6h/TB4DZzfhg=' 'sha256-UO9sq+6/sZv3eULq+tj824C+iGmRYTJDR3OTTxzmFAI=';style-src 'unsafe-inline';img-src data: blob:;frame-src blob:;base-uri 'none';form-action 'none';connect-src 'none';worker-src 'none'"><title>Collecte SNUM · Convertisseur de courriels</title><style>:root { color-scheme:light; font:100%/1.5 Arial,Helvetica,sans-serif; color:#161616; background:#f6f6f6; }
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-R2oquwKV5hf03zPUnh8vDwhcWKNCwtq6h/TB4DZzfhg=' 'sha256-0Z3EjfDQIJ3OJBjeQpfJsYunGi6Rr00Zuu1qu56flDw=';style-src 'unsafe-inline';img-src data: blob:;frame-src blob:;base-uri 'none';form-action 'none';connect-src 'none';worker-src 'none'"><title>Collecte SNUM · Convertisseur de courriels</title><style>:root { color-scheme:light; font:100%/1.5 Arial,Helvetica,sans-serif; color:#161616; background:#f6f6f6; }
 * { box-sizing:border-box; } body { margin:0; } button,input,select,textarea { font:inherit; }
 header { display:flex; justify-content:space-between; gap:24px; background:#fff; border-top:6px solid #000091; border-bottom:1px solid #ddd; padding:24px 3vw; }
 h1 { margin:0 0 8px; color:#000091; font-size:1.9rem; line-height:1.25; } h2 { font-size:1.25rem; margin:0 0 18px; } h3 { font-size:1.15rem; margin:0 0 8px; }
@@ -150,7 +150,7 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
     object(value.values, definition.fields.map(f => f.key), definition.label);
     for (const field of definition.fields) {
       const v = value.values[field.key]; text(v, field.label);
-      if (field.type === "image" && !(definition.id === "mail-31" && field.key === "f0" && v === "")) { try { image(v); } catch (cause) { fail(`${definition.label}, ${field.label} : ${cause.message}`); } }
+      if (field.type === "image" && !(thumbnailArticle(definition.id) && field.key === "f0" && v === "")) { try { image(v); } catch (cause) { fail(`${definition.label}, ${field.label} : ${cause.message}`); } }
       if (field.type === "url") (definition.family === "Pieds de page" ? footerUrl : url)(v);
     }
     if (Object.hasOwn(value, "remoteImages")) {
@@ -228,10 +228,19 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
   const imageSource = (block, key) => block.remoteImages?.[key] ?? block.values[key];
   // Nombre suivi de son nom accordé : singulier pour un élément, pluriel pour zéro et au-delà.
   const quantity = (n, singular, plural = `${singular}s`) => `${n} ${n === 1 ? singular : plural}`;
-  // Raccourci de la liste des composants : l’article avec vignette et lien, vignette déjà retirée, comme après « Retirer la vignette ».
-  const TEXT_ARTICLE = "mail-31-sans-image", TEXT_ARTICLE_LABEL = "Article sans vignette, avec lien";
-  // Nom affiché d’un bloc : un article dont la vignette est retirée devient « Article sans vignette, avec lien » partout où il est désigné (#268).
-  const blockLabel = block => block.component === "mail-31" && !imageSource(block, "f0") ? TEXT_ARTICLE_LABEL : component(block.component).label;
+  // Articles à vignette facultative (#265, #268, #270) : leur vignette f0 peut rester vide. Sans vignette, le bloc change de nom
+  // et de rendu ; la liste des composants propose un raccourci qui le crée vignette déjà retirée. title : champ du titre.
+  const THUMBNAIL_ARTICLES = Object.freeze({
+    "mail-30": Object.freeze({shortcut: "mail-30-sans-image", label: "Article sans vignette", title: "f3"}),
+    "mail-31": Object.freeze({shortcut: "mail-31-sans-image", label: "Article sans vignette, avec lien", title: "f4"}),
+  });
+  function thumbnailArticle(id) { return Object.hasOwn(THUMBNAIL_ARTICLES, id) ? THUMBNAIL_ARTICLES[id] : null; }
+  const withoutThumbnail = block => Boolean(thumbnailArticle(block.component)) && !imageSource(block, "f0");
+  // Raccourcis de la liste : chacun crée le composant qu’il nomme et compte comme lui.
+  const SHORTCUTS = Object.freeze(Object.entries(THUMBNAIL_ARTICLES).map(([id, a]) => Object.freeze({id: a.shortcut, component: id, label: a.label})));
+  const shortcut = id => SHORTCUTS.find(s => s.id === id) || null;
+  // Nom affiché d’un bloc : un article dont la vignette est retirée prend le nom de son raccourci partout où il est désigné (#268).
+  const blockLabel = block => withoutThumbnail(block) ? THUMBNAIL_ARTICLES[block.component].label : component(block.component).label;
   function localImage(block, key, value) {
     block.values[key] = value;
     if (block.remoteImages) { delete block.remoteImages[key]; if (!Object.keys(block.remoteImages).length) delete block.remoteImages; }
@@ -247,7 +256,8 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
   }
   const id = () => crypto.randomUUID();
   function createBlock(index) {
-    if (index === TEXT_ARTICLE) { const block = createBlock("mail-31"); localImage(block, "f0", ""); block.values.f1 = ""; return block; }
+    const short = shortcut(index);
+    if (short) { const block = createBlock(short.component); localImage(block, "f0", ""); block.values.f1 = ""; return block; }
     const definition = component(typeof index === "number" ? `mail-${String(index).padStart(2, "0")}` : index);
     return {id: id(), component: definition.id, values: Object.fromEntries(definition.fields.map(f => [f.key, f.default])), source: ""};
   }
@@ -283,7 +293,7 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
     component(value.component).fields.filter(f => f.type === "text").forEach((f, i) => { if (strings[i] !== undefined) value.values[f.key] = strings[i]; });
     return value;
   }
-  A.Model = Object.freeze({copy, document, library, block, blocks, component, image, imageSource, blockLabel, quantity, localImage, versions, url, checkUrl, urlMessages: URL_MESSAGES, id, textArticle: TEXT_ARTICLE, textArticleLabel: TEXT_ARTICLE_LABEL, createBlock, create, clone, hasDate, uniqueName, derive, initial, setTexts});
+  A.Model = Object.freeze({copy, document, library, block, blocks, component, image, imageSource, blockLabel, quantity, localImage, versions, url, checkUrl, urlMessages: URL_MESSAGES, id, thumbnailArticle, withoutThumbnail, shortcuts: SHORTCUTS, shortcut, createBlock, create, clone, hasDate, uniqueName, derive, initial, setTexts});
 })();
 
 /* Le catalogue et ses variantes contrôlées fournissent le HTML ; les données ne fournissent aucun balisage. */
@@ -296,11 +306,18 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
   function editorialFrame(content) {
     return `<table role="presentation" class="darkmode" style="width:100%;border:0;border-spacing:0;background-color:#ffffff"><tr><td style="padding:0;text-align:center"><table role="presentation" class="wlkm-mw darkmode" style="width:620px;margin:0 auto;border:0;border-spacing:0;background:linear-gradient(90deg,#ffffff 0%,#eaeaea 5%,#eaeaea 95%,#ffffff 100%)"><tr><td style="padding:0"><table role="presentation" class="wlkm-mw darkmode" style="width:600px;margin:0 auto;border-left:1px solid #e5e5e5;border-right:1px solid #e5e5e5;border-spacing:0;background-color:#ffffff"><tr><td style="padding:0"><table role="presentation" class="wlkm-cl darkmode" style="width:496px;max-width:496px;margin:0 auto;border:0;border-spacing:0;border-collapse:collapse">${content}</table></td></tr></table></td></tr></table></td></tr></table>`;
   }
-  function articleTextTemplate(values) {
-    const pretext = values.f2.trim() ? '<div class="darkmode-1" style="font-size:13px;line-height:20px;color:#666666;margin:0 0 4px">{{f2}}</div>' : "";
-    const metadata = values.f5.trim() ? '<div class="darkmode-1" style="font-size:13px;line-height:20px;color:#666666;margin:2px 0 0">{{f5}}</div>' : "";
-    const ending = values.f6.trim() ? '<div class="darkmode-1" style="font-size:13px;line-height:20px;color:#666666;margin:4px 0 0">{{f6}}</div>' : "";
-    return editorialFrame(`<tr><td class="darkmode-1" style="padding:14px 10px 16px;border-bottom:1px solid #e5e5e5;${MARIANNE};text-align:left;overflow-wrap:anywhere;word-break:break-word">${pretext}<div style="font-size:18px;line-height:26px;font-weight:700;margin:0">{{heading_open_f4}}<a href="{{f3}}" style="color:#000091;font-size:18px;line-height:26px;font-weight:700;text-decoration:none">{{f4}}</a>{{heading_close_f4}}</div>${metadata}${ending}</td></tr>`);
+  // Article sans vignette (#270) : mail-31 garde son titre cliquable (f3, f4), mail-30 un titre sans lien (f3) ;
+  // surtitre, auteur et date suivent, chacun omis quand il est vide.
+  const META = (key, margin) => `<div class="darkmode-1" style="font-size:13px;line-height:20px;color:#666666;margin:${margin}">{{${key}}}</div>`;
+  function articleTextTemplate(component, values) {
+    const linked = component === "mail-31", [pre, author, date] = linked ? ["f2", "f5", "f6"] : ["f2", "f4", "f5"];
+    const pretext = values[pre].trim() ? META(pre, "0 0 4px") : "";
+    const metadata = values[author].trim() ? META(author, "2px 0 0") : "";
+    const ending = values[date].trim() ? META(date, "4px 0 0") : "";
+    const heading = linked
+      ? `{{heading_open_f4}}<a href="{{f3}}" style="color:#000091;font-size:18px;line-height:26px;font-weight:700;text-decoration:none">{{f4}}</a>{{heading_close_f4}}`
+      : `{{heading_open_f3}}<span class="darkmode" style="color:#161616;font-size:18px;line-height:26px;font-weight:700">{{f3}}</span>{{heading_close_f3}}`;
+    return editorialFrame(`<tr><td class="darkmode-1" style="padding:14px 10px 16px;border-bottom:1px solid #e5e5e5;${MARIANNE};text-align:left;overflow-wrap:anywhere;word-break:break-word">${pretext}<div style="font-size:18px;line-height:26px;font-weight:700;margin:0">${heading}</div>${metadata}${ending}</td></tr>`);
   }
   // Les liens supplémentaires de mail-50 reprennent le lien du gabarit, à la suite du premier :
   // cadre, polices et couleurs restent ceux du catalogue, et les intitulés se replient comme lui.
@@ -369,7 +386,7 @@ window.MailBuilder.catalog = {"id":"6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278
       levels.set(heading.field, level);
       if (rank && level) context.push({rank, level});
     }
-    const sourceTemplate = value.component === "mail-31" && M.imageSource(value, "f0") === "" ? articleTextTemplate(value.values) : value.component === PREHEADER ? preheaderTemplate : definition.semanticTemplate;
+    const sourceTemplate = M.withoutThumbnail(value) ? articleTextTemplate(value.component, value.values) : value.component === PREHEADER ? preheaderTemplate : definition.semanticTemplate;
     let template = sourceTemplate.replace(/\{\{heading_(open|close)_(f\d+)\}\}/g, (_, edge, key) => {
       const level = levels.get(key);
       return !level ? "" : edge === "close" ? `</h${level}>` : `<h${level} style="display:inline;margin:0;font-size:inherit;line-height:inherit;font-weight:inherit;">`;
@@ -970,7 +987,7 @@ window.MailBuilder.previewMeasure = Object.freeze({"source": "(() =\u003e {\n  \
   }
   async function validate(value) {
     const items = value.schema === "dsfr-mail/library" ? [...value.documents, ...value.templates, ...value.identities] : [value];
-    const entries = items.flatMap(item => item.blocks.flatMap((block, i) => A.Model.component(block.component).fields.filter(f => f.type === "image" && !(block.component === "mail-31" && f.key === "f0" && block.values.f0 === "")).map(f => ({value: block.values[f.key], label: `${item.name}, bloc ${i + 1}, ${f.label}`}))));
+    const entries = items.flatMap(item => item.blocks.flatMap((block, i) => A.Model.component(block.component).fields.filter(f => f.type === "image" && !(A.Model.thumbnailArticle(block.component) && f.key === "f0" && block.values.f0 === "")).map(f => ({value: block.values[f.key], label: `${item.name}, bloc ${i + 1}, ${f.label}`}))));
     await MailImages.validate(entries);
   }
   // Poids du courriel à copier (#35) : jamais un blocage, seulement des repères prudents.

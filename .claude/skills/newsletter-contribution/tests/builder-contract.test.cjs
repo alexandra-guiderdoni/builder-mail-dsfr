@@ -45,6 +45,26 @@ test('une clé, un type, un gabarit ou un libellé de composant modifiés sont s
     assert.deepEqual(result.components, ['mail-31']); assert.equal(audit(changed).inventoryComplete, true); assert.equal(audit(changed).complete, false);
   }
 });
+// #270 : les articles sans vignette (mail-30, mail-31) sont rendus hors des gabarits du catalogue. Leur structure observée
+// (acceptation, nom, images, liens, ordre des textes) entre au contrat : la variante disparue ou changée bloque.
+test('les variantes sans vignette de mail-30 et mail-31 sont au contrat', () => {
+  const {variants} = verify(A);
+  assert.deepEqual(variants['mail-30'], {images: 0, links: 0, order: ['f2', 'f3', 'f4', 'f5'], label: 'Article sans vignette'});
+  assert.deepEqual(variants['mail-31'], {images: 0, links: 1, order: ['f2', 'f4', 'f5', 'f6'], label: 'Article sans vignette, avec lien'});
+});
+test('une variante sans vignette disparue ou modifiée bloque avant écriture', () => {
+  const refusing = {...A, Model: {...A.Model, document: doc => {
+    if (doc.blocks?.some(b => b.component === 'mail-30' && b.values.f0 === '')) throw new Error('Vignette requise.');
+    return A.Model.document(doc);
+  }}};
+  const rendering = {...A, Render: {...A.Render, html: doc => A.Render.html(doc).replace('zztexte1zz', '<a href="https://example.org/">zztexte1zz</a>')}};
+  for (const changed of [refusing, rendering]) {
+    const result = verify(changed);
+    assert.equal(result.variantsChanged, true);
+    assert.equal(result.unchanged, false);
+    assert.throws(() => assertVerified(changed), /PRÉREQUIS TECHNIQUE/);
+  }
+});
 test('une fonction utilisée absente bloque avant écriture', () => {
   const changed = {...A, Render: {...A.Render, clipboardHtml: undefined}};
   assert.deepEqual(verify(changed).missingApi, ['Render.clipboardHtml']);

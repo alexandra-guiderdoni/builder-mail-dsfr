@@ -77,15 +77,19 @@
       return words.every(word => haystack.includes(word));
     });
   }
-  // Entrées de la liste : les composants du catalogue, et « Article sans vignette, avec lien » rangé après l’article avec vignette et lien.
-  // Le raccourci n’est pas un composant : il crée mail-31 et compte comme lui.
+  // Mots des raccourcis, portés par l’entrée : la table des synonymes ne désigne que les 52 composants.
+  // Pas de « photo » ni de « vignette » seuls : chaque mot est cherché seul, et « photo sans texte » le trouverait.
+  const SHORTCUT_KEYWORDS = Object.freeze({
+    "mail-30": "actualité brève billet news carte texte seul sans photo sans vignette",
+    "mail-31": "actualité brève billet news carte texte seul sans photo sans vignette lire la suite",
+  });
+  // Entrées de la liste : les composants du catalogue, et chaque article sans vignette rangé juste après son article
+  // avec vignette (#265, #270). Un raccourci n’est pas un composant : il crée l’article et compte comme lui.
   function entries(components) {
-    const article = components.find(c => c.id === "mail-31");
-    if (!article) return components;
-    const shortcut = {id: A.Model.textArticle, family: article.family, label: A.Model.textArticleLabel, component: "mail-31",
-      // Pas de « photo » ni de « vignette » seuls : chaque mot est cherché seul, et « photo sans texte » le trouverait.
-      keywords: "actualité brève billet news carte texte seul sans photo sans vignette lire la suite"};
-    return components.flatMap(c => c === article ? [c, shortcut] : [c]);
+    return components.flatMap(c => {
+      const short = A.Model.shortcuts.find(s => s.component === c.id);
+      return short ? [c, {id: short.id, family: c.family, label: short.label, component: c.id, keywords: SHORTCUT_KEYWORDS[c.id]}] : [c];
+    });
   }
   // Nombre de composants distincts parmi des entrées.
   const count = list => new Set(list.map(c => c.component || c.id)).size;

@@ -57,11 +57,15 @@ Les textes restent du texte : aucun HTML ni script fourni par le JSON n’est ex
 
 ## Variantes éditoriales
 
-Le seul champ image `mail-31.values.f0` accepte une chaîne vide pour un article
-sans vignette. Son alternative `f1` est vidée par le bouton de retrait. Le titre
-`f4` et sa destination HTTPS `f3` restent dans le même composant ; `f5` peut
-contenir les métadonnées. Les textes facultatifs `f2` et `f6` restent rendus
-lorsqu’ils sont renseignés. Les autres champs image conservent leurs contrôles.
+Les seuls champs image `mail-30.values.f0` et `mail-31.values.f0` acceptent une
+chaîne vide pour un article sans vignette ; la clé reste obligatoire. Leur
+alternative `f1` est vidée par le bouton de retrait et à l’import, sauf si une
+vignette en ligne (`remoteImages.f0`) est active. Dans `mail-31`, le titre `f4`
+et sa destination HTTPS `f3` restent dans le même composant ; `f5` peut contenir
+les métadonnées. Les textes facultatifs `f2` et `f6` restent rendus lorsqu’ils
+sont renseignés. Dans `mail-30`, le titre `f3` reste sans lien ; le surtitre
+`f2`, l’auteur `f4` et la date `f5` sont rendus lorsqu’ils sont renseignés. Les
+autres champs image conservent leurs contrôles.
 
 Le seul composant `mail-50` accepte la propriété facultative `additionalLinks`,
 une liste de zéro à deux objets stricts `{ "url": "…", "label": "…" }`.
@@ -76,7 +80,7 @@ Les liens `source` et les autres composants restent limités à HTTPS.
 
 Ces variantes conservent la version 1 et l’empreinte du catalogue. L’atelier
 lit les compositions anciennes et conserve leur rendu par défaut. Les anciennes
-versions peuvent refuser `additionalLinks`, une image vide dans `mail-31`, ou
+versions peuvent refuser `additionalLinks`, une image vide dans `mail-30` ou `mail-31`, ou
 les liens `mailto:` : employer l’atelier à jour, dans sa variante web ou
 portable, pour ouvrir ces fichiers.
 
