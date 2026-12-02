@@ -3,7 +3,7 @@
 ## 2 décembre 2026 - « Vignette » partout pour l’article avec lien (#268)
 
 - **Nommage incohérent :** la liste rangeait « Article avec vignette », « Article avec vignette et lien », puis « Article sans image », qui est pourtant le même article avec lien, vignette retirée. Le raccourci et l’article dont la vignette est retirée s’appellent maintenant « Article sans vignette, avec lien », dans la liste, l’éditeur, les contrôles et les annonces.
-- **Éditeur :** le champ devient « Vignette facultative », la mention vide « Sans vignette », le bouton « Retirer la vignette », en image locale comme distante, et l’annonce « Vignette retirée du bloc… ». Les autres composants à image gardent leurs libellés.
+- **Éditeur :** le champ devient « Vignette facultative », la mention vide « Sans vignette », le bouton « Retirer la vignette », en image locale comme distante, et l’annonce « Vignette retirée du bloc… » ; l’aperçu est annoncé « Aperçu de la vignette… ». Les messages de traitement du fichier (« Image locale incorporée… », « Image hébergée sur… ») restent communs à tous les champs image. Les autres composants à image gardent leurs libellés.
 - **Rien ne change pour les compositions :** les identifiants (`mail-31`, `mail-31-sans-image`) restent ; les compositions enregistrées et les imports JSON s’ouvrent sans migration. La recherche trouve toujours le raccourci par « sans image », « sans photo » ou « texte seul ».
 
 ## 2 décembre 2026 - Police Marianne sur tous les textes du courriel (#266)

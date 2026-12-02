@@ -216,6 +216,7 @@ test('Retirer la vignette, Ajouter un lien et Retirer un lien du pied de page an
     const article = await page.evaluate(() => MailBuilder.Model.component('mail-31').label);
     await page.locator('[data-image-field]').first().setInputFiles(path.join(root, 'app/assets/icon-192.png'));
     await page.locator('#notice').filter({hasText: 'Image locale incorporée'}).waitFor(); await saved(page);
+    assert.equal(await page.locator('[data-local-image] .image-field > img').getAttribute('alt'), 'Aperçu de la vignette sélectionnée');
     assert.equal(await page.locator('[data-block-action=remove-image]').textContent(), 'Retirer la vignette');
     await click(page, '[data-block-action=remove-image]'); await saved(page);
     await status(page);
