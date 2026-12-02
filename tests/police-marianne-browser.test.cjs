@@ -36,7 +36,8 @@ function audit(cases) {
         if (!value || text.parentElement.closest('style, script')) continue;
         entry.texts++; check(text.parentElement, `« ${value.slice(0, 40)} »`);
       }
-      for (const image of doc.images) if (image.getAttribute('alt')?.trim()) { entry.alts++; check(image, `alternative « ${image.alt.slice(0, 40)} »`); }
+      // L’image déclare elle-même la police de son alternative : celle d’un parent réglerait aussi la cellule.
+      for (const image of doc.images) if (image.getAttribute('alt')?.trim()) { entry.alts++; if (families(image.style.fontFamily) !== expected) entry.outside.push(`alternative « ${image.alt.slice(0, 40)} » : ${image.style.fontFamily || 'police non déclarée sur l’image'}`); }
     }
   }
   return report;
@@ -88,7 +89,9 @@ test('la conversion Tahoma vers Marianne refuse un gabarit inattendu', () => {
   // Le générateur écrit l’apostrophe en entité, comme dans le catalogue.
   assert.equal((converted.out.match(/font-family: (?:'|&#x27;)Marianne(?:'|&#x27;), Arial, Helvetica, sans-serif/g) || []).length, 2);
   assert.match(converted.out, /sans-serif !important/);
-  for (const [index, html] of [[7, `<td style="${tahoma};">Texte</td>`], [8, pair], [51, `<td style="${tahoma}, monospace;"><span style="${tahoma} !important;">Texte</span></td>`]]) {
+  const avenir = '<a href="#"><span style="font-family: Avenir, Tahoma, Geneva, sans-serif;"><img alt="Image" src="x.png"></span></a>';
+  assert(run(46, avenir).ok, 'pile Avenir de mail-46 admise');
+  for (const [index, html] of [[7, `<td style="${tahoma};">Texte</td>`], [8, pair], [51, `<td style="${tahoma}, monospace;"><span style="${tahoma} !important;">Texte</span></td>`], [45, avenir], [46, avenir.replace('sans-serif;', 'sans-serif, monospace;')]]) {
     const result = run(index, html);
     assert(!result.ok && /Police Tahoma non qualifiée/.test(result.out), `mail-${index} : ${result.out}`);
   }

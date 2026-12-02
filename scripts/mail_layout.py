@@ -328,7 +328,9 @@ TAHOMA = re.compile(
     r"font-family:\s*Tahoma,\s*Geneva,\s*sans-serif(?=\s*(?:!important\s*)?(?:;|$))", re.IGNORECASE
 )
 ANY_TAHOMA = re.compile(r"\bTahoma\b", re.IGNORECASE)
-AVENIR = re.compile(r"font-family:\s*Avenir,\s*Tahoma,\s*Geneva,\s*sans-serif", re.IGNORECASE)
+AVENIR = re.compile(
+    r"font-family:\s*Avenir,\s*Tahoma,\s*Geneva,\s*sans-serif(?=\s*(?:!important\s*)?(?:;|$))", re.IGNORECASE
+)
 MARIANNE = "font-family: 'Marianne', Arial, Helvetica, sans-serif"
 
 
@@ -344,8 +346,8 @@ def marianne_text(root, index):
             style, found = TAHOMA.subn(MARIANNE, style)
             node.attrs["style"] = style
             count += found
-        # Reste admis : la pile « Avenir, Tahoma » des liens d’image de mail-46, qui ne porte aucun texte.
-        if ANY_TAHOMA.search(AVENIR.sub("", style)):
+        # Reste admis : la pile complète « Avenir, Tahoma » des deux liens d’image de mail-46, qui ne portent aucun texte.
+        if ANY_TAHOMA.search(AVENIR.sub("", style) if index == 46 else style):
             raise ValueError(f"Police Tahoma non qualifiée dans mail-{index:02}.")
         if node.tag == "img" and (node.attrs.get("alt") or "").strip():
             node.style(MARIANNE, prepend=True)
