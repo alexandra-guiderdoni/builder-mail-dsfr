@@ -61,7 +61,8 @@ def schema(catalogue):
                 value["pattern"] = (
                     r"^data:image/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$"
                 )
-                if component["id"] == "mail-31" and field["key"] == "f0":
+                # Articles à vignette facultative (#265, #270) : f0 reste obligatoire et accepte la chaîne vide.
+                if component["id"] in ("mail-30", "mail-31") and field["key"] == "f0":
                     value = {"title": field["label"], "anyOf": [{"const": ""}, value]}
             if field["type"] == "url":
                 value["description"] = (

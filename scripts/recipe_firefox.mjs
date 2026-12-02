@@ -51,7 +51,7 @@ const saved = () => firefox.wait(`document.querySelector('#save-state').textCont
 try {
   await firefox.start(); report.browser = firefox.version;
   await firefox.call('browser.setDownloadBehavior', {downloadBehavior: {type: 'allowed', destinationFolder: downloads}});
-  await firefox.navigate(portable); assert.equal(await firefox.evaluate(`document.querySelectorAll('#catalogue option').length`), 53); // 52 composants et le raccourci « Article sans vignette, avec lien »
+  await firefox.navigate(portable); assert.equal(await firefox.evaluate(`document.querySelectorAll('#catalogue option').length`), 54); // 52 composants et les raccourcis « Article sans vignette » et « Article sans vignette, avec lien »
   assert(await firefox.evaluate(`!document.querySelector('#library-home').hidden`)); await enterEditor();
   await firefox.field('#document-name', 'Composition Firefox'); await firefox.field('#block-editor textarea', 'Service de recette Firefox');
   await firefox.details(T.templatesPanel); await firefox.field('#template-name', 'Modèle Firefox'); await firefox.click('[data-action=save-template]');

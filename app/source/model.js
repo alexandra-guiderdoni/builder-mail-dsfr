@@ -81,7 +81,7 @@
     object(value.values, definition.fields.map(f => f.key), definition.label);
     for (const field of definition.fields) {
       const v = value.values[field.key]; text(v, field.label);
-      if (field.type === "image" && !(definition.id === "mail-31" && field.key === "f0" && v === "")) { try { image(v); } catch (cause) { fail(`${definition.label}, ${field.label} : ${cause.message}`); } }
+      if (field.type === "image" && !(thumbnailArticle(definition.id) && field.key === "f0" && v === "")) { try { image(v); } catch (cause) { fail(`${definition.label}, ${field.label} : ${cause.message}`); } }
       if (field.type === "url") (definition.family === "Pieds de page" ? footerUrl : url)(v);
     }
     if (Object.hasOwn(value, "remoteImages")) {
@@ -159,10 +159,19 @@
   const imageSource = (block, key) => block.remoteImages?.[key] ?? block.values[key];
   // Nombre suivi de son nom accordé : singulier pour un élément, pluriel pour zéro et au-delà.
   const quantity = (n, singular, plural = `${singular}s`) => `${n} ${n === 1 ? singular : plural}`;
-  // Raccourci de la liste des composants : l’article avec vignette et lien, vignette déjà retirée, comme après « Retirer la vignette ».
-  const TEXT_ARTICLE = "mail-31-sans-image", TEXT_ARTICLE_LABEL = "Article sans vignette, avec lien";
-  // Nom affiché d’un bloc : un article dont la vignette est retirée devient « Article sans vignette, avec lien » partout où il est désigné (#268).
-  const blockLabel = block => block.component === "mail-31" && !imageSource(block, "f0") ? TEXT_ARTICLE_LABEL : component(block.component).label;
+  // Articles à vignette facultative (#265, #268, #270) : leur vignette f0 peut rester vide. Sans vignette, le bloc change de nom
+  // et de rendu ; la liste des composants propose un raccourci qui le crée vignette déjà retirée. title : champ du titre.
+  const THUMBNAIL_ARTICLES = Object.freeze({
+    "mail-30": Object.freeze({shortcut: "mail-30-sans-image", label: "Article sans vignette", title: "f3"}),
+    "mail-31": Object.freeze({shortcut: "mail-31-sans-image", label: "Article sans vignette, avec lien", title: "f4"}),
+  });
+  function thumbnailArticle(id) { return Object.hasOwn(THUMBNAIL_ARTICLES, id) ? THUMBNAIL_ARTICLES[id] : null; }
+  const withoutThumbnail = block => Boolean(thumbnailArticle(block.component)) && !imageSource(block, "f0");
+  // Raccourcis de la liste : chacun crée le composant qu’il nomme et compte comme lui.
+  const SHORTCUTS = Object.freeze(Object.entries(THUMBNAIL_ARTICLES).map(([id, a]) => Object.freeze({id: a.shortcut, component: id, label: a.label})));
+  const shortcut = id => SHORTCUTS.find(s => s.id === id) || null;
+  // Nom affiché d’un bloc : un article dont la vignette est retirée prend le nom de son raccourci partout où il est désigné (#268).
+  const blockLabel = block => withoutThumbnail(block) ? THUMBNAIL_ARTICLES[block.component].label : component(block.component).label;
   function localImage(block, key, value) {
     block.values[key] = value;
     if (block.remoteImages) { delete block.remoteImages[key]; if (!Object.keys(block.remoteImages).length) delete block.remoteImages; }
@@ -178,7 +187,8 @@
   }
   const id = () => crypto.randomUUID();
   function createBlock(index) {
-    if (index === TEXT_ARTICLE) { const block = createBlock("mail-31"); localImage(block, "f0", ""); block.values.f1 = ""; return block; }
+    const short = shortcut(index);
+    if (short) { const block = createBlock(short.component); localImage(block, "f0", ""); block.values.f1 = ""; return block; }
     const definition = component(typeof index === "number" ? `mail-${String(index).padStart(2, "0")}` : index);
     return {id: id(), component: definition.id, values: Object.fromEntries(definition.fields.map(f => [f.key, f.default])), source: ""};
   }
@@ -214,5 +224,5 @@
     component(value.component).fields.filter(f => f.type === "text").forEach((f, i) => { if (strings[i] !== undefined) value.values[f.key] = strings[i]; });
     return value;
   }
-  A.Model = Object.freeze({copy, document, library, block, blocks, component, image, imageSource, blockLabel, quantity, localImage, versions, url, checkUrl, urlMessages: URL_MESSAGES, id, textArticle: TEXT_ARTICLE, textArticleLabel: TEXT_ARTICLE_LABEL, createBlock, create, clone, hasDate, uniqueName, derive, initial, setTexts});
+  A.Model = Object.freeze({copy, document, library, block, blocks, component, image, imageSource, blockLabel, quantity, localImage, versions, url, checkUrl, urlMessages: URL_MESSAGES, id, thumbnailArticle, withoutThumbnail, shortcuts: SHORTCUTS, shortcut, createBlock, create, clone, hasDate, uniqueName, derive, initial, setTexts});
 })();

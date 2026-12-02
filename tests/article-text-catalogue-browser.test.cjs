@@ -6,6 +6,8 @@ const {open, click, expand, saved, selectBlock, chromium, assert} = require('./b
 // raccourci, rangé après « Article avec vignette et lien », qui ajoute cet article image déjà retirée. Il compte comme
 // le composant qu’il crée : les compteurs restent sur 52.
 const SHORTCUT = 'mail-31-sans-image';
+// #270 : « Article sans vignette » (mail-30) a lui aussi son raccourci ; les recherches d’absence d’image trouvent les deux.
+const BOTH = ['mail-30-sans-image', SHORTCUT];
 const entries = page => page.locator('#catalogue option').evaluateAll(nodes => nodes.map(n => ({value: n.value, label: n.textContent, family: n.parentElement.label})));
 
 test('la liste propose « Article sans vignette, avec lien » après l’article avec vignette, dans la même famille', async () => {
@@ -14,19 +16,19 @@ test('la liste propose « Article sans vignette, avec lien » après l’article
     const {page, observations} = await open(browser);
     await expand(page, 'Ajouter un composant');
     const all = await entries(page), at = all.findIndex(entry => entry.value === SHORTCUT);
-    assert.equal(all.length, 53, 'les 52 composants et le raccourci');
+    assert.equal(all.length, 54, 'les 52 composants et les deux raccourcis');
     assert(at > 0, 'raccourci absent de la liste');
     assert.deepEqual(all[at], {value: SHORTCUT, label: 'Article sans vignette, avec lien', family: all[at - 1].family});
     assert.equal(all[at - 1].value, 'mail-31');
     assert.equal(await page.locator('#catalogue-count').textContent(), '52 composants sur 52');
     await page.locator('#catalogue-search').fill('sans image');
-    assert.deepEqual((await entries(page)).map(entry => entry.value), [SHORTCUT]);
-    assert.equal(await page.locator('#catalogue-count').textContent(), '1 composant sur 52');
-    // « sans image », « sans photo »… forment un seul mot : ces recherches trouvent le raccourci, et lui seul.
+    assert.deepEqual((await entries(page)).map(entry => entry.value), BOTH);
+    assert.equal(await page.locator('#catalogue-count').textContent(), '2 composants sur 52');
+    // « sans image », « sans photo »… forment un seul mot : ces recherches trouvent les deux raccourcis, et eux seuls.
     // Frappe en cours (« Article sans ima ») et écritures « sans-image », « sans l’image » comprises.
     for (const query of ['texte seul', 'sans photo', 'article sans vignette', 'Sans illustration', 'Article sans i', 'Article sans ima', 'sans phot', 'sans vi', 'sans-image', 'sans l’image']) {
       await page.locator('#catalogue-search').fill(query);
-      assert.deepEqual((await entries(page)).map(entry => entry.value), [SHORTCUT], query);
+      assert.deepEqual((await entries(page)).map(entry => entry.value), BOTH, query);
     }
     // Le raccourci, qui crée un article sans photo, ne répond ni à « image » ni à « photo » cherchés seuls.
     // #268 : son nom dit « avec lien » ; « sans lien » ne le propose pas pour autant (le « sans » de « sans vignette »

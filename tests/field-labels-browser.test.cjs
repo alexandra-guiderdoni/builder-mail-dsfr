@@ -30,7 +30,7 @@ test('les 178 champs affichés portent un libellé explicite, unique dans leur b
         if (/(^|\s)\d+(?=\s|$)/.test(label)) problems.push(`${block.component} ${control.key} : libellé numéroté « ${text} »`);
         if (seen.has(label)) problems.push(`${block.component} ${control.key} : homonyme de ${seen.get(label)} « ${text} »`);
         seen.set(label, control.key);
-        if (field && !(block.component === 'mail-31' && field.key === 'f0') && !label.startsWith(normalize(field.label))) problems.push(`${block.component} ${control.key} : « ${text} » masque le libellé du catalogue « ${field.label} »`);
+        if (field && !(['mail-30', 'mail-31'].includes(block.component) && field.key === 'f0') && !label.startsWith(normalize(field.label))) problems.push(`${block.component} ${control.key} : « ${text} » masque le libellé du catalogue « ${field.label} »`);
       }
     }
     assert.equal(count, 178);

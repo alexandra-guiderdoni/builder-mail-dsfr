@@ -97,7 +97,7 @@ async function launchApp(cdp) {
     assert.deepEqual(await second.page.evaluate(() => MailBuilder.library), snapshot);
     assert(await second.page.locator('#library-home').isVisible()); await second.page.locator('[data-action=resume-document]').press('Enter');
     await second.page.frameLocator('#preview').locator('img').first().waitFor({state: 'visible'});
-    assert.equal(await second.page.locator('#catalogue option').count(), 53); // 52 composants et le raccourci « Article sans vignette, avec lien »
+    assert.equal(await second.page.locator('#catalogue option').count(), 54); // 52 composants et les raccourcis « Article sans vignette » et « Article sans vignette, avec lien »
     await second.page.screenshot({path: path.join(directory, 'installed-offline-after-restart.png'), fullPage: true});
     report.checks.push('Navigateur redémarré, serveur arrêté et connexion refusée ; relance de l’application installée hors connexion avec 52 composants, bibliothèque et image');
     phase = 'désinstallation volontaire'; await secondCDP.send('PWA.uninstall', {manifestId}); installed = false;

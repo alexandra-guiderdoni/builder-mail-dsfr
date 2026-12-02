@@ -1481,9 +1481,17 @@
           "title": "Article avec vignette",
           "properties": {
             "f0": {
-              "type": "string",
               "title": "Vignette de l’article",
-              "pattern": "^data:image/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$"
+              "anyOf": [
+                {
+                  "const": ""
+                },
+                {
+                  "type": "string",
+                  "title": "Vignette de l’article",
+                  "pattern": "^data:image/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$"
+                }
+              ]
             },
             "f1": {
               "type": "string",
@@ -4713,9 +4721,17 @@
           "title": "Article avec vignette",
           "properties": {
             "f0": {
-              "type": "string",
               "title": "Vignette de l’article",
-              "pattern": "^data:image/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$"
+              "anyOf": [
+                {
+                  "const": ""
+                },
+                {
+                  "type": "string",
+                  "title": "Vignette de l’article",
+                  "pattern": "^data:image/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$"
+                }
+              ]
             },
             "f1": {
               "type": "string",

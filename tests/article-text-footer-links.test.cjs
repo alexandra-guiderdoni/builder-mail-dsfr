@@ -65,12 +65,12 @@ test('un article texte produit un h3 cliquable, les métadonnées et une colonne
   assert.ok(complete.indexOf('CRD · Source') < complete.indexOf('Fin &amp; suite'));
 });
 
-test('l’image vide est réservée au champ image du composant 31', () => {
+test('l’image vide est réservée au champ f0 des articles 30 et 31 (#270)', () => {
   assert.throws(() => M.image(''), /image incorporée/);
   for (const component of MailBuilder.catalog.components) {
     for (const field of component.fields.filter(f => f.type === 'image')) {
       const block = M.createBlock(component.id); block.values[field.key] = '';
-      if (component.id === 'mail-31' && field.key === 'f0') assert.doesNotThrow(() => M.block(block));
+      if (['mail-30', 'mail-31'].includes(component.id) && field.key === 'f0') assert.doesNotThrow(() => M.block(block));
       else assert.throws(() => M.block(block), /image incorporée/, component.id + '/' + field.key);
     }
   }
@@ -153,12 +153,13 @@ test('un libellé supplémentaire vide reste importable mais bloque la sortie et
   }
 });
 
-test('le schéma conserve v1 et n’ouvre les nouvelles valeurs que pour 31 et 50', () => {
+test('le schéma conserve v1 et n’ouvre les nouvelles valeurs que pour 30, 31 et 50', () => {
   const schema = JSON.parse(execFileSync('python3', ['-c', 'import json;from scripts.catalogue import compile_catalogue;from scripts.interchange import schema;print(json.dumps(schema(compile_catalogue())))'], {encoding: 'utf8'}));
   assert.equal(schema.$defs.document.properties.version.const, 1);
   assert.equal(schema.$defs.document.properties.catalogue.const, MailBuilder.catalog.id);
   assert.equal(schema.$defs['mail-31'].properties.values.properties.f0.anyOf[0].const, '');
-  assert.ok(schema.$defs['mail-30'].properties.values.properties.f0.pattern.startsWith('^data:image/'));
+  assert.equal(schema.$defs['mail-30'].properties.values.properties.f0.anyOf[0].const, '');
+  assert.ok(schema.$defs['mail-29'].properties.values.properties.f0.pattern.startsWith('^data:image/'));
   const extras = schema.$defs['mail-50'].properties.additionalLinks;
   assert.equal(extras.maxItems, 2); assert.equal(extras.items.additionalProperties, false);
   assert.deepEqual(extras.items.required, ['url', 'label']);

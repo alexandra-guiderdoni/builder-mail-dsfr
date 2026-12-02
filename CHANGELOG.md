@@ -1,5 +1,14 @@
 # Historique des livraisons
 
+## 2 décembre 2026 - Retirer la vignette de « Article avec vignette » (#270)
+
+- **Vignette imposée :** « Article avec vignette » (mail-30) exigeait sa vignette ; seul l’article avec lien (mail-31) pouvait la perdre. Il se comporte maintenant comme lui : bouton « Retirer la vignette », en image locale comme en ligne, qui vide aussi l’alternative et l’adresse saisie, garde le focus sur le champ de la vignette et annonce « Vignette retirée du bloc… ». Le champ devient « Vignette facultative », la mention vide « Sans vignette ».
+- **Article sans vignette :** sans vignette, le bloc s’appelle « Article sans vignette » partout où il est désigné. Le courriel garde surtitre, titre (au niveau de titre du contexte, sans lien), auteur, date et lien source facultatif, sans colonne d’image. Charger une vignette rend au bloc son nom et le gabarit du catalogue.
+- **Liste des composants :** « Article sans vignette » suit « Article avec vignette » et ajoute ce même article, vignette déjà retirée. La liste a 54 lignes pour 52 composants ; « sans vignette », « sans image » ou « texte seul » trouvent les deux articles sans vignette (« 2 composants sur 52 »).
+- **Format des compositions :** `mail-30.values.f0` accepte la chaîne vide, comme `mail-31`, dans les définitions v1 et v2 du schéma ; la clé reste obligatoire. Les fichiers existants s’ouvrent sans migration ; une version antérieure de l’atelier refuse un mail-30 sans vignette. Catalogue, empreinte et HTML des 52 composants ne changent pas.
+- **Corrigé au passage, pour les deux articles :** une adresse d’image saisie sans être appliquée masquait « Retirer la vignette » alors que la vignette locale restait active ; revenir au fichier local après une vignette en ligne laissait son alternative ; une alternative saisie après le retrait sortait dans le texte brut copié.
+- **Skill newsletter :** son contrat fixe la structure des deux articles sans vignette (images, liens et leur destination, balise de titre, ordre des textes, nom) et bloque la fabrication si elle change, en gardant la cause d’un refus ; ses références décrivent le nouveau raccourci.
+
 ## 2 décembre 2026 - « Vignette » partout pour l’article avec lien (#268)
 
 - **Nommage incohérent :** la liste rangeait « Article avec vignette », « Article avec vignette et lien », puis « Article sans image », qui est pourtant le même article avec lien, vignette retirée. Le raccourci et l’article dont la vignette est retirée s’appellent maintenant « Article sans vignette, avec lien », dans la liste, l’éditeur, les contrôles et les annonces.

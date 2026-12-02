@@ -17,7 +17,10 @@ node scripts/builder-document.cjs catalogue "$BUILDER" mail-46
 les identifiants nouveaux, absents ou déplacés. Exiger `complete: true` avant
 d’annoncer une couverture du catalogue courant. Les trois capacités
 facultatives du template éditorial ont leur résultat distinct ; leur absence
-n’interdit pas les mises en page natives qui ne les utilisent pas.
+n’interdit pas les mises en page natives qui ne les utilisent pas. Les deux
+articles sans vignette (`mail-30`, `mail-31`) ne sont pas facultatifs : le
+contrat fixe leur structure, et une variante absente ou modifiée bloque toute
+fabrication, même d’un document qui ne les emploie pas.
 
 `inventoryComplete` ne suffit pas : `contract.unchanged` doit aussi être vrai.
 Le contrat de `assets/builder-contract.json` contrôle, pour chaque composant,
@@ -80,7 +83,9 @@ Sans image disponible, comparer les variantes textuelles avant de composer.
 
 ## Cartes — 30 à 33 et 46
 
-- `30` : article avec vignette ; son titre n’a pas de destination native.
+- `30` : article avec vignette ; son titre n’a pas de destination native. Sans
+  vignette (`f0` et `f1` vides), il devient « Article sans vignette » : surtitre,
+  titre, auteur et date, sans image ni lien sur le titre.
 - `31` : article avec vignette et titre cliquable. Sa variante sans vignette
   exige la capacité dédiée ; charger `references/editorial-template.md` pour ce cas.
 - `32` : appel à contribution illustré ; `33` ajoute un bouton.
