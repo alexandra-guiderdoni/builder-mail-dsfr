@@ -81,7 +81,7 @@ Sans image disponible, comparer les variantes textuelles avant de composer.
 ## Cartes — 30 à 33 et 46
 
 - `30` : article avec vignette ; son titre n’a pas de destination native.
-- `31` : article avec vignette et titre cliquable. Sa variante sans image
+- `31` : article avec vignette et titre cliquable. Sa variante sans vignette
   exige la capacité dédiée ; charger `references/editorial-template.md` pour ce cas.
 - `32` : appel à contribution illustré ; `33` ajoute un bouton.
 - `46` : deux cartes d’information dans un seul composant, avec titre de section.

@@ -206,7 +206,7 @@ test('le focus est replacé dès le rendu, sans attendre la fin de la sauvegarde
   } finally { await browser.close(); }
 });
 
-test('Retirer l’image, Ajouter un lien et Retirer un lien du pied de page annoncent leur résultat', async () => {
+test('Retirer la vignette, Ajouter un lien et Retirer un lien du pied de page annoncent leur résultat', async () => {
   const browser = await chromium.launch({headless: true});
   try {
     const {page, observations} = await open(browser);
@@ -216,10 +216,12 @@ test('Retirer l’image, Ajouter un lien et Retirer un lien du pied de page anno
     const article = await page.evaluate(() => MailBuilder.Model.component('mail-31').label);
     await page.locator('[data-image-field]').first().setInputFiles(path.join(root, 'app/assets/icon-192.png'));
     await page.locator('#notice').filter({hasText: 'Image locale incorporée'}).waitFor(); await saved(page);
+    assert.equal(await page.locator('[data-local-image] .image-field > img').getAttribute('alt'), 'Aperçu de la vignette sélectionnée');
+    assert.equal(await page.locator('[data-block-action=remove-image]').textContent(), 'Retirer la vignette');
     await click(page, '[data-block-action=remove-image]'); await saved(page);
     await status(page);
-    assert.equal(await notice(page), `Image retirée du bloc ${g(article)}.`);
-    assert.equal((await active(page)).id, 'field-f0', 'Le focus de Retirer l’image est inchangé : premier champ du bloc.');
+    assert.equal(await notice(page), `Vignette retirée du bloc ${g(article)}.`);
+    assert.equal((await active(page)).id, 'field-f0', 'Le focus de Retirer la vignette est inchangé : premier champ du bloc.');
 
     await page.locator('#catalogue').selectOption('mail-50');
     await click(page, '[data-action=add-block]'); await saved(page);

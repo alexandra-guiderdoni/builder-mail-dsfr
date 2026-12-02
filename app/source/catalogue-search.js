@@ -60,12 +60,14 @@
   const fold = text => String(text).toLocaleLowerCase("fr").normalize("NFD").replace(/\p{M}/gu, "")
     .replaceAll("œ", "oe").replaceAll("æ", "ae").replace(/[-‐‑–'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   // « sans image », « sans photo »… forment un seul mot, d’un côté comme de l’autre : « sans photo » trouve l’article
-  // sans image, mais « image » ou « photo sans texte » ne le trouvent pas. Le mot réuni ne contient aucun mot courant.
+  // sans vignette, mais « image » ou « photo sans texte » ne le trouvent pas. Le mot réuni ne contient aucun mot courant,
+  // pas même « sans » : sinon « sans lien » trouverait « Article sans vignette, avec lien » (#268).
   // « sans-image » et « sans l’image » arrivent ici en « sansimage » et « sans limage » : le pli retire tiret et apostrophe.
   const ABSENT = "images?|photos?|vignettes?|illustrations?|visuels?";
-  const absence = text => text.replace(new RegExp(`\\bsans ?(?:l ?)?(?:${ABSENT})\\b`, "gu"), "sanszz");
-  // Pendant la frappe, le dernier mot tapé après « sans » peut n’être que le début de l’un d’eux (« Article sans ima »).
-  const typing = text => text.replace(/\bsans (?:l ?)?(\p{L}+)$/u, (whole, start) => ["image", "photo", "vignette", "illustration", "visuel"].some(word => word.startsWith(start)) ? "sanszz" : whole);
+  const absence = text => text.replace(new RegExp(`\\bsans ?(?:l ?)?(?:${ABSENT})\\b`, "gu"), "zzabsent");
+  // Pendant la frappe, le dernier mot tapé après « sans » peut n’être que le début de l’un d’eux (« Article sans ima »),
+  // ou manquer encore (« Article sans »).
+  const typing = text => text.replace(/\bsans(?: (?:l ?)?(\p{L}*))?$/u, (whole, start = "") => ["image", "photo", "vignette", "illustration", "visuel"].some(word => word.startsWith(start)) ? "zzabsent" : whole);
   // Un pluriel saisi (« photos ») retrouve le singulier du catalogue.
   const tokens = query => typing(absence(fold(query))).split(" ").filter(Boolean).map(t => t.length > 3 ? t.replace(/[sx]$/u, "") : t);
   function filter(components, query) {
@@ -75,7 +77,7 @@
       return words.every(word => haystack.includes(word));
     });
   }
-  // Entrées de la liste : les composants du catalogue, et « Article sans image » rangé après l’article avec vignette.
+  // Entrées de la liste : les composants du catalogue, et « Article sans vignette, avec lien » rangé après l’article avec vignette et lien.
   // Le raccourci n’est pas un composant : il crée mail-31 et compte comme lui.
   function entries(components) {
     const article = components.find(c => c.id === "mail-31");

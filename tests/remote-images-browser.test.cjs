@@ -150,12 +150,12 @@ test('#192 : refus du changement de source garde le sélecteur et le panneau coh
  }finally{await browser.close();}
 });
 
-test('#192 : article avec URL et sans repli local porte un nom avec image, retrait complet possible',async()=>{
+test('#192 : article avec URL et sans repli local porte un nom avec vignette, retrait complet possible',async()=>{
  const browser=await pw.chromium.launch();try{const {page}=await setup(browser);
   await page.evaluate(address=>MailBuilder.State.change(lib=>{const d=lib.documents.find(d=>d.id===lib.activeId),b=MailBuilder.Model.createBlock('mail-31');b.values.f0='';b.remoteImages={f0:address};d.blocks=[b];MailBuilder.selected=b.id;}),ADDRESS);
-  assert.doesNotMatch(await page.locator('#block-list').textContent(),/Article sans image/);assert.match(await page.locator('[data-action=export-document]').first().getAttribute('data-action'),/export-document/);
-  const selected=await page.evaluate(()=>{const A=MailBuilder;return{html:A.Render.exportHtml(A.doc()),label:A.UI.blockName(A.doc().blocks[0]),imageContents:A.Files.imageContents(A.doc())};});assert.ok(selected.html.includes('https://images.example/charte.png'));assert.doesNotMatch(selected.label,/sans image/);assert.match(selected.imageContents,/références/);
-  await click(page,'[data-block-action=remove-image]');assert.equal(await page.evaluate(()=>MailBuilder.doc().blocks[0].remoteImages??null),null);assert.equal(await page.evaluate(()=>MailBuilder.doc().blocks[0].values.f0),'');assert.match(await page.locator('#block-list').textContent(),/Article sans image/);
+  assert.doesNotMatch(await page.locator('#block-list').textContent(),/Article sans vignette, avec lien/);assert.match(await page.locator('[data-action=export-document]').first().getAttribute('data-action'),/export-document/);
+  const selected=await page.evaluate(()=>{const A=MailBuilder;return{html:A.Render.exportHtml(A.doc()),label:A.UI.blockName(A.doc().blocks[0]),imageContents:A.Files.imageContents(A.doc())};});assert.ok(selected.html.includes('https://images.example/charte.png'));assert.doesNotMatch(selected.label,/sans vignette/);assert.match(selected.imageContents,/références/);
+  assert.equal(await page.locator('[data-remote-image] img').first().getAttribute('alt'),'Aperçu de la vignette hébergée');assert.equal(await page.locator('[data-block-action=remove-image]').textContent(),'Retirer la vignette');await click(page,'[data-block-action=remove-image]');assert.equal(await page.evaluate(()=>MailBuilder.doc().blocks[0].remoteImages??null),null);assert.equal(await page.evaluate(()=>MailBuilder.doc().blocks[0].values.f0),'');assert.match(await page.locator('#block-list').textContent(),/Article sans vignette, avec lien/);
  }finally{await browser.close();}
 });
 
@@ -182,7 +182,7 @@ test('#194 : un retrait d’image refusé conserve l’adresse saisie, un retrai
   await click(page,'[data-action=cancel-fields]');await input.fill(NEXT);
   await click(page,'[data-block-action=remove-image]');await page.waitForFunction(()=>!MailBuilder.doc().blocks[0].remoteImages);
   assert.deepEqual(await state(),{remote:null,drafts:[]});assert.equal(await guard(),'');
-  assert.equal(await page.locator('[data-image-source="f0"]').inputValue(),'local');assert.match(await page.locator('#block-list').textContent(),/Article sans image/);
+  assert.equal(await page.locator('[data-image-source="f0"]').inputValue(),'local');assert.match(await page.locator('#block-list').textContent(),/Article sans vignette, avec lien/);
  }finally{await browser.close();}
 });
 

@@ -20,12 +20,12 @@ Pour personnaliser « Consulter la source », sélectionner le bloc, renseigner 
 
 Pour les liens intégrés aux composants, le champ **« Intitulé du lien (obligatoire) »** doit contenir du texte. Une saisie vide est signalée et ne remplace pas la valeur enregistrée. Si un ancien fichier contient déjà des intitulés vides, son aperçu affiche les liens à renseigner sans les activer. La copie et le téléchargement HTML sélectionnent le premier champ à corriger. Corriger les champs progressivement ; l’export JSON de sauvegarde reste possible. Dans SNUM, le message indique le bloc et le champ : exporter le JSON puis l’importer dans le builder pour le corriger.
 
-Dans l’atelier, **« Article sans image »** figure dans la liste des composants,
+Dans l’atelier, **« Article sans vignette, avec lien »** figure dans la liste des composants,
 juste après **« Article avec vignette et lien »**. Il ajoute ce même article,
-image déjà retirée. Un article avec vignette peut aussi devenir
-**« Article sans image »** avec le bouton « Retirer l’image ». Le titre porte
+vignette déjà retirée. Un article avec vignette et lien peut aussi devenir
+**« Article sans vignette, avec lien »** avec le bouton « Retirer la vignette ». Le titre porte
 directement son lien ; les autres textes restent éditables dans ce même bloc.
-Charger une nouvelle image rétablit la présentation avec vignette.
+Charger une nouvelle vignette rétablit la présentation avec vignette.
 
 Le composant **« Gestion des abonnements »** accepte deux liens supplémentaires
 avec « Ajouter un lien ». Ils suivent le premier lien, séparés par une barre
@@ -98,7 +98,7 @@ Le [format générique](FORMAT-JSON.md) décrit les blocs et leurs champs ; son 
 
 ## Collecte SNUM dans sa page dédiée
 
-Ouvrir [snum.html](../app/distribution/snum.html) par double-clic, coller le paquet JSON V519 ou le bloc complet de Collecte, puis « Convertir et afficher l’aperçu ». La page fonctionne dès sa première ouverture hors connexion. Elle suit le format de la revue de presse (#222) : en-tête, titre « Revue de presse », ligne « L’essentiel de l’actualité · date » et introduction fixe, puis les rubriques non vides dans l’ordre du courriel, numérotées, avec un bloc « Article sans image » par article. Les onze rubriques, dans cet ordre : Intelligence artificielle (IA) ; Administration électronique ; DSI, méthode, métier ; Économie numérique ; Infrastructure, réseaux ; Sécurité informatique ; Applications et développement ; Droit, informatique et libertés ; Achat public ; Ressources humaines et nominations ; Vie de Bercy. Une collecte archivée à cinq thématiques reste convertible : sa thématique « Numérique » vient après les onze. Le titre de l’article est son lien ; suivent « source, JJ/MM/AAAA » puis la ligne à retenir. Le fait, l’intérêt SNUM, les mots-clés et la mention « Essentiel » restent dans le paquet. Le courriel se termine par la signature de l’équipe, puis le pied Marianne, qui referme le cadre avec la mention de diffusion et le lien « Nous contacter », et enfin, sous le cadre, la gestion des abonnements. Les textes et les trois liens mailto sont ceux du courriel réel de la revue de presse du SNUM, sans autre lien. L’objet suit la forme « Revue de presse du SNUM - <Jour> <J> <mois> <AAAA> ».
+Ouvrir [snum.html](../app/distribution/snum.html) par double-clic, coller le paquet JSON V519 ou le bloc complet de Collecte, puis « Convertir et afficher l’aperçu ». La page fonctionne dès sa première ouverture hors connexion. Elle suit le format de la revue de presse (#222) : en-tête, titre « Revue de presse », ligne « L’essentiel de l’actualité · date » et introduction fixe, puis les rubriques non vides dans l’ordre du courriel, numérotées, avec un bloc « Article sans vignette, avec lien » par article. Les onze rubriques, dans cet ordre : Intelligence artificielle (IA) ; Administration électronique ; DSI, méthode, métier ; Économie numérique ; Infrastructure, réseaux ; Sécurité informatique ; Applications et développement ; Droit, informatique et libertés ; Achat public ; Ressources humaines et nominations ; Vie de Bercy. Une collecte archivée à cinq thématiques reste convertible : sa thématique « Numérique » vient après les onze. Le titre de l’article est son lien ; suivent « source, JJ/MM/AAAA » puis la ligne à retenir. Le fait, l’intérêt SNUM, les mots-clés et la mention « Essentiel » restent dans le paquet. Le courriel se termine par la signature de l’équipe, puis le pied Marianne, qui referme le cadre avec la mention de diffusion et le lien « Nous contacter », et enfin, sous le cadre, la gestion des abonnements. Les textes et les trois liens mailto sont ceux du courriel réel de la revue de presse du SNUM, sans autre lien. L’objet suit la forme « Revue de presse du SNUM - <Jour> <J> <mois> <AAAA> ».
 
 Le nom du service, la signature et les adresses de gestion des abonnements sont des valeurs fictives du dépôt public (« Service », `exemple.invalid`). Avant un envoi réel, importer la composition dans le builder, appliquer l’identité locale de l’équipe (en-tête et pieds de page) et corriger la signature à la main.
 

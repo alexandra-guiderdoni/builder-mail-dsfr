@@ -13,7 +13,7 @@ async function session(run) {
   finally { await browser.close(); }
 }
 
-test('le catalogue regroupe ses 52 composants et le raccourci « Article sans image » par famille, sans préfixe répété', () => session(async ({page}) => {
+test('le catalogue regroupe ses 52 composants et le raccourci « Article sans vignette, avec lien » par famille, sans préfixe répété', () => session(async ({page}) => {
   const groups = await page.locator('#catalogue optgroup').evaluateAll(nodes => nodes.map(g => ({label: g.label, options: g.querySelectorAll('option').length})));
   const families = await page.evaluate(() => [...new Set(MailBuilder.catalog.components.map(c => c.family))]);
   assert.deepEqual(groups.map(g => g.label), families);
