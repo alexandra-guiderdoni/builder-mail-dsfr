@@ -157,11 +157,11 @@
   }
   const remoteBlocks = values => values.some(b => b.remoteImages && Object.keys(b.remoteImages).length);
   const imageSource = (block, key) => block.remoteImages?.[key] ?? block.values[key];
-  // Nom affiché d’un bloc : un article dont l’image est retirée devient « Article sans image » partout où il est désigné.
+  // Nom affiché d’un bloc : un article dont la vignette est retirée devient « Article sans vignette, avec lien » partout où il est désigné (#268).
   // Nombre suivi de son nom accordé : singulier pour un élément, pluriel pour zéro et au-delà.
   const quantity = (n, singular, plural = `${singular}s`) => `${n} ${n === 1 ? singular : plural}`;
-  // Raccourci de la liste des composants : l’article avec vignette, image déjà retirée, comme après « Retirer l’image ».
-  const TEXT_ARTICLE = "mail-31-sans-image", TEXT_ARTICLE_LABEL = "Article sans image";
+  // Raccourci de la liste des composants : l’article avec vignette et lien, vignette déjà retirée, comme après « Retirer la vignette ».
+  const TEXT_ARTICLE = "mail-31-sans-image", TEXT_ARTICLE_LABEL = "Article sans vignette, avec lien";
   const blockLabel = block => block.component === "mail-31" && !imageSource(block, "f0") ? TEXT_ARTICLE_LABEL : component(block.component).label;
   function localImage(block, key, value) {
     block.values[key] = value;

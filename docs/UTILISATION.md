@@ -20,12 +20,12 @@ Pour personnaliser « Consulter la source », sélectionner le bloc, renseigner 
 
 Pour les liens intégrés aux composants, le champ **« Intitulé du lien (obligatoire) »** doit contenir du texte. Une saisie vide est signalée et ne remplace pas la valeur enregistrée. Si un ancien fichier contient déjà des intitulés vides, son aperçu affiche les liens à renseigner sans les activer. La copie et le téléchargement HTML sélectionnent le premier champ à corriger. Corriger les champs progressivement ; l’export JSON de sauvegarde reste possible. Dans SNUM, le message indique le bloc et le champ : exporter le JSON puis l’importer dans le builder pour le corriger.
 
-Dans l’atelier, **« Article sans image »** figure dans la liste des composants,
+Dans l’atelier, **« Article sans vignette, avec lien »** figure dans la liste des composants,
 juste après **« Article avec vignette et lien »**. Il ajoute ce même article,
-image déjà retirée. Un article avec vignette peut aussi devenir
-**« Article sans image »** avec le bouton « Retirer l’image ». Le titre porte
+vignette déjà retirée. Un article avec vignette et lien peut aussi devenir
+**« Article sans vignette, avec lien »** avec le bouton « Retirer la vignette ». Le titre porte
 directement son lien ; les autres textes restent éditables dans ce même bloc.
-Charger une nouvelle image rétablit la présentation avec vignette.
+Charger une nouvelle vignette rétablit la présentation avec vignette.
 
 Le composant **« Gestion des abonnements »** accepte deux liens supplémentaires
 avec « Ajouter un lien ». Ils suivent le premier lien, séparés par une barre

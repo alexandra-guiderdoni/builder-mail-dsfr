@@ -8,7 +8,7 @@ const {open, click, expand, saved, selectBlock, chromium, assert} = require('./b
 const SHORTCUT = 'mail-31-sans-image';
 const entries = page => page.locator('#catalogue option').evaluateAll(nodes => nodes.map(n => ({value: n.value, label: n.textContent, family: n.parentElement.label})));
 
-test('la liste propose « Article sans image » après l’article avec vignette, dans la même famille', async () => {
+test('la liste propose « Article sans vignette, avec lien » après l’article avec vignette, dans la même famille', async () => {
   const browser = await chromium.launch({headless: true});
   try {
     const {page, observations} = await open(browser);
@@ -16,7 +16,7 @@ test('la liste propose « Article sans image » après l’article avec vignette
     const all = await entries(page), at = all.findIndex(entry => entry.value === SHORTCUT);
     assert.equal(all.length, 53, 'les 52 composants et le raccourci');
     assert(at > 0, 'raccourci absent de la liste');
-    assert.deepEqual(all[at], {value: SHORTCUT, label: 'Article sans image', family: all[at - 1].family});
+    assert.deepEqual(all[at], {value: SHORTCUT, label: 'Article sans vignette, avec lien', family: all[at - 1].family});
     assert.equal(all[at - 1].value, 'mail-31');
     assert.equal(await page.locator('#catalogue-count').textContent(), '52 composants sur 52');
     await page.locator('#catalogue-search').fill('sans image');
@@ -48,14 +48,14 @@ test('choisir le raccourci montre puis ajoute un article sans image, nommé ains
     await selectBlock(page, second);
     await expand(page, 'Ajouter un composant');
     await page.locator('#catalogue').selectOption(SHORTCUT);
-    assert.match(await page.locator('#catalogue-add-help').textContent(), /^Composant choisi : « Article sans image »\./);
+    assert.match(await page.locator('#catalogue-add-help').textContent(), /^Composant choisi : « Article sans vignette, avec lien »\./);
     const preview = page.frameLocator('#catalogue-preview');
     await preview.locator('a').first().waitFor();
     assert.equal(await preview.locator('img').count(), 0, 'l’aperçu du raccourci ne montre aucune vignette');
     await click(page, '[data-action=add-block]'); await saved(page);
     const added = await page.evaluate(() => { const b = MailBuilder.doc().blocks.find(x => x.id === MailBuilder.selected); return {component: b.component, image: MailBuilder.Model.imageSource(b, 'f0'), alt: b.values.f1, label: MailBuilder.Model.blockLabel(b), count: MailBuilder.doc().blocks.length, position: MailBuilder.doc().blocks.indexOf(b)}; });
-    assert.deepEqual(added, {component: 'mail-31', image: '', alt: '', label: 'Article sans image', count: before + 1, position: 2});
-    assert.match(await page.locator('#notice').textContent(), /^Bloc « Article sans image » ajouté/);
+    assert.deepEqual(added, {component: 'mail-31', image: '', alt: '', label: 'Article sans vignette, avec lien', count: before + 1, position: 2});
+    assert.match(await page.locator('#notice').textContent(), /^Bloc « Article sans vignette, avec lien » ajouté/);
     assert.deepEqual(observations.errors, []);
   } finally { await browser.close(); }
 });

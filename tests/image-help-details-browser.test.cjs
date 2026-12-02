@@ -39,8 +39,8 @@ test('aide image : changer de bloc ne transporte pas le détail du précédent e
     await click(page, '[data-image-details=f0] > summary');
     await page.evaluate(() => MailBuilder.State.change(lib => { const doc = lib.documents.find(d => d.id === lib.activeId); const article = MailBuilder.Model.createBlock('mail-31'); doc.blocks.push(article); MailBuilder.selected = article.id; }));
     assert.equal(await page.locator('[data-image-details=f0]').getAttribute('open'), null);
-    assert.equal(await page.locator('label[for=field-f0]').textContent(), 'Image facultative');
-    assert.match(await page.locator('[data-image-details=f0] > summary').textContent(), /Image facultative/);
+    assert.equal(await page.locator('label[for=field-f0]').textContent(), 'Vignette facultative');
+    assert.match(await page.locator('[data-image-details=f0] > summary').textContent(), /Vignette facultative/);
     await click(page, '[data-image-details=f0] > summary');
     assert.match(await page.locator('[data-image-details=f0] > p').textContent(), /250 pixels de large/);
   } finally { await browser.close(); }

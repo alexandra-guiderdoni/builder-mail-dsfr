@@ -28,10 +28,11 @@ test('article sans image et trois actions de pied de page : import, édition, re
     for (const label of ['S’abonner', 'Se désabonner', 'Nous contacter']) assert.equal(await preview.locator('a[href]').filter({hasText: label}).count(), 1);
 
     await selectBlock(page, article.id);
-    assert.equal(await page.locator('#block-editor h3').textContent(), 'Article sans image');
-    assert.match(await page.locator(`[data-select="${article.id}"]`).textContent(), /Article sans image.*Un article sans illustration/s);
+    assert.equal(await page.locator('#block-editor h3').textContent(), 'Article sans vignette, avec lien');
+    assert.match(await page.locator(`[data-select="${article.id}"]`).textContent(), /Article sans vignette, avec lien.*Un article sans illustration/s);
     assert.equal(await page.locator('.image-field img').count(), 0);
-    assert.equal(await page.locator('label[for=field-f0]').textContent(), 'Image facultative');
+    assert.equal(await page.locator('[data-local-image] .image-field > p.muted').first().textContent(), 'Sans vignette');
+    assert.equal(await page.locator('label[for=field-f0]').textContent(), 'Vignette facultative');
     const imageMatch = /^data:(image\/[a-z]+);base64,(.+)$/.exec(fixture.image);
     assert.ok(imageMatch);
     await page.locator('[data-image-field=f0]').setInputFiles({name: 'illustration.' + imageMatch[1].split('/')[1], mimeType: imageMatch[1], buffer: Buffer.from(imageMatch[2], 'base64')});

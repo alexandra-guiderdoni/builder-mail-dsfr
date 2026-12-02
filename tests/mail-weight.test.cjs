@@ -90,5 +90,5 @@ test('le conseil de poids désigne l’article sans image sous le nom affiché d
   block.values.f0 = ''; block.values.f2 = 'Texte long '.repeat(2000);
   const measured = R.weightDetails(`<p>${block.values.f2}</p>`, doc);
   assert.equal(measured.dominant, 'other');
-  assert.equal(measured.target.component, 'Article sans image');
+  assert.equal(measured.target.component, 'Article sans vignette, avec lien');
 });

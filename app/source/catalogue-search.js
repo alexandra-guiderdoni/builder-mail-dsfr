@@ -75,7 +75,7 @@
       return words.every(word => haystack.includes(word));
     });
   }
-  // Entrées de la liste : les composants du catalogue, et « Article sans image » rangé après l’article avec vignette.
+  // Entrées de la liste : les composants du catalogue, et « Article sans vignette, avec lien » rangé après l’article avec vignette et lien.
   // Le raccourci n’est pas un composant : il crée mail-31 et compte comme lui.
   function entries(components) {
     const article = components.find(c => c.id === "mail-31");

@@ -31,7 +31,7 @@ Cliquez sur un bloc dans « Composants du courriel » : ses champs s’ouvrent j
 
 Commencez par le bloc 1, « En-tête Marianne » : son champ « Nom du service » affiche encore « Votre service ». Pour une image, choisissez « Depuis mon ordinateur », puis votre fichier.
 
-![Champs du bloc « Article sans image » : adresse de l’article et titre cliquable remplacés par un nouveau contenu.](prise-en-main/03-modifier-bloc.png)
+![Champs du bloc « Article sans vignette, avec lien » : adresse de l’article et titre cliquable remplacés par un nouveau contenu.](prise-en-main/03-modifier-bloc.png)
 
 **Ajouter un bloc :** ouvrez « Ajouter un composant », tapez un mot dans « Rechercher dans le catalogue » (par exemple « bouton »), choisissez le composant dans la liste, puis « Ajouter après le bloc sélectionné ».
 

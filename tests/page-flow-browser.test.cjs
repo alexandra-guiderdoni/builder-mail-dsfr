@@ -74,7 +74,7 @@ test('le catalogue natif affiche tous les résultats et conserve son choix aprè
     assert(await select.evaluate(e => e.size >= Math.max(2, e.options.length)));
     await page.locator('#catalogue-search').fill('aucun-resultat-recette-zzzz');
     assert.equal(await select.locator('option').count(), 0); assert.equal(await select.evaluate(e => e.size), 2);
-    await page.locator('#catalogue-search').fill(''); assert.equal(await select.locator('option').count(), 53); // 52 composants et le raccourci « Article sans image »
+    await page.locator('#catalogue-search').fill(''); assert.equal(await select.locator('option').count(), 53); // 52 composants et le raccourci « Article sans vignette, avec lien »
   } finally { await browser.close(); }
 });
 

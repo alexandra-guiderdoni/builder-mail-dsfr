@@ -57,7 +57,7 @@ async function shot(page, name, options) { const file = path.join(out, name); aw
     written.push(await shot(page, '02-editeur.png', {clip: await region(page, ['.composition-panel', '.preview-panel'], 900), fullPage: true}));
 
     // 3. Modifier un article : titre et adresse.
-    await page.locator('#block-list').getByText('4. Article sans image').click();
+    await page.locator('#block-list').getByText('4. Article sans vignette, avec lien').click();
     await page.getByLabel('Titre cliquable de l’article - Intitulé du lien (obligatoire)').fill(TITLE);
     await page.getByLabel('Adresse HTTPS de l’article (obligatoire)').fill(LINK); await saved(page);
     await page.frameLocator('#preview').getByText(TITLE).waitFor();

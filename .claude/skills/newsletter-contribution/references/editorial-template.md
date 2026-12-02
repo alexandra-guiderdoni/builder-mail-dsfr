@@ -22,7 +22,7 @@ fournies ; employer des espaces insécables dans ces intitulés courts.
 | Titre principal | `mail-05` | Titre de la lettre |
 | Date et introduction | `mail-19` | Sous-titre puis introduction |
 | Rubrique | `mail-17` | Un titre par rubrique |
-| Article | `mail-31` sans image | `f0`, `f1`, `f2`, `f6` vides ; `f3` URL ; `f4` titre ; `f5` métadonnées |
+| Article | `mail-31` sans vignette | `f0`, `f1`, `f2`, `f6` vides ; `f3` URL ; `f4` titre ; `f5` métadonnées |
 | Mention et signature | `mail-19` | Texte fourni |
 | Actions finales | `mail-50` | Première action dans `f1` et `f2`, suivantes dans `additionalLinks` |
 
@@ -39,7 +39,7 @@ node scripts/editorial.cjs probe "$BUILDER"
 ```
 
 Exiger `supported: true` et un code de sortie nul. Le contrôle exécute le modèle
-et le rendu pour l’image facultative de `mail-31`, les trois liens de `mail-50`
+et le rendu pour la vignette facultative de `mail-31`, les trois liens de `mail-50`
 et les URL `mailto:` du pied de page. L’empreinte du catalogue seule ne prouve
 pas ces capacités. Les anciennes livraisons peuvent partager cette empreinte
 et refuser les variantes.

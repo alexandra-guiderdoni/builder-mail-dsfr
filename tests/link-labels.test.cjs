@@ -85,5 +85,5 @@ test('un intitulé manquant désigne l’article sans image sous le nom affiché
   block.values.f4 = '';
   assert.match(R.linkIssues(doc)[0].message, /bloc 1 « Article avec vignette et lien »/);
   block.values.f0 = '';
-  assert.match(R.linkIssues(doc)[0].message, /bloc 1 « Article sans image »/);
+  assert.match(R.linkIssues(doc)[0].message, /bloc 1 « Article sans vignette, avec lien »/);
 });
