@@ -29,16 +29,21 @@ test('la liste propose « Article sans vignette, avec lien » après l’article
       assert.deepEqual((await entries(page)).map(entry => entry.value), [SHORTCUT], query);
     }
     // Le raccourci, qui crée un article sans photo, ne répond ni à « image » ni à « photo » cherchés seuls.
-    for (const query of ['photo sans texte', 'image sans texte', 'photo', 'image', 'vignette']) {
+    // #268 : son nom dit « avec lien » ; « sans lien » ne le propose pas pour autant (le « sans » de « sans vignette »
+    // ne répond pas à un autre « sans »).
+    for (const query of ['photo sans texte', 'image sans texte', 'photo', 'image', 'vignette', 'sans lien', 'article sans lien']) {
       await page.locator('#catalogue-search').fill(query);
       assert(!(await entries(page)).some(entry => entry.value === SHORTCUT), `« ${query} » ne propose pas le raccourci`);
     }
+    // Pendant la frappe, « Article sans » le propose encore, avant le mot qui suit.
+    await page.locator('#catalogue-search').fill('Article sans');
+    assert((await entries(page)).some(entry => entry.value === SHORTCUT), '« Article sans » propose le raccourci');
     await page.locator('#catalogue-search').fill('');
     assert.deepEqual(observations.errors, []);
   } finally { await browser.close(); }
 });
 
-test('choisir le raccourci montre puis ajoute un article sans image, nommé ainsi partout', async () => {
+test('choisir le raccourci montre puis ajoute un article sans vignette, nommé ainsi partout', async () => {
   const browser = await chromium.launch({headless: true});
   try {
     const {page, observations} = await open(browser);

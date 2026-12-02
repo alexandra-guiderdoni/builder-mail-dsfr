@@ -80,7 +80,7 @@ test('la copie refuse un intitulé vide avant de solliciter les capacités du pr
   await assert.rejects(scope.MailBuilder.Files.copy(), /intitulé/i); assert.equal(reads, 0);
 });
 
-test('un intitulé manquant désigne l’article sans image sous le nom affiché dans la liste des blocs', () => {
+test('un intitulé manquant désigne l’article sans vignette sous le nom affiché dans la liste des blocs', () => {
   const doc = M.create('Article', [MailBuilder.catalog.components.findIndex(c => c.id === 'mail-31')]), block = doc.blocks[0];
   block.values.f4 = '';
   assert.match(R.linkIssues(doc)[0].message, /bloc 1 « Article avec vignette et lien »/);

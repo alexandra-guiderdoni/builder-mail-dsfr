@@ -236,7 +236,7 @@ test('example-text : un libellé d’exemple répété dans plusieurs blocs ne s
 });
 
 // Le contrôle nomme le bloc comme la liste des blocs : un article dont la vignette est retirée est « Article sans vignette, avec lien ».
-test('le contrôle nomme un article sans image comme la liste des blocs', () => {
+test('le contrôle nomme un article sans vignette comme la liste des blocs', () => {
   const doc = M.create('Article', [index('mail-31')]), block = doc.blocks[0];
   const names = () => [...new Set(C.warnings(doc, ok).map(w => w.message.split(' : ')[0]))];
   assert.deepEqual(names(), ['Bloc 1 « Article avec vignette et lien »']);

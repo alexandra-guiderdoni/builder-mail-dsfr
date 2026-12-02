@@ -45,3 +45,22 @@ test('aide image : changer de bloc ne transporte pas le détail du précédent e
     assert.match(await page.locator('[data-image-details=f0] > p').textContent(), /250 pixels de large/);
   } finally { await browser.close(); }
 });
+
+// #268 : « vignette » ne vaut que pour l’article avec lien (mail-31). Un autre composant à image garde « image »
+// pour son aperçu local ou hébergé ; aucun bouton de retrait ne lui est proposé (son image est obligatoire).
+test('les autres composants à image gardent « image » : aperçus local et hébergé, pas de retrait', async () => {
+  const browser = await chromium.launch();
+  try {
+    const {page} = await open(browser);
+    const show = values => page.evaluate(values => MailBuilder.State.change(lib => {
+      const doc = lib.documents.find(d => d.id === lib.activeId), block = MailBuilder.Model.createBlock('mail-26');
+      Object.assign(block.values, values.local); if (values.remote) block.remoteImages = {f0: values.remote};
+      doc.blocks.push(block); MailBuilder.selected = block.id;
+    }), values);
+    await show({local: {}});
+    assert.equal(await page.locator('[data-local-image] .image-field > img').getAttribute('alt'), 'Aperçu de l’image sélectionnée');
+    await show({local: {}, remote: 'https://images.example/charte.png'});
+    assert.equal(await page.locator('[data-remote-image] img').first().getAttribute('alt'), 'Aperçu de l’image hébergée');
+    assert.equal(await page.locator('[data-block-action=remove-image]').count(), 0);
+  } finally { await browser.close(); }
+});
