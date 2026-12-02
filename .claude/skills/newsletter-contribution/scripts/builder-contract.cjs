@@ -33,22 +33,29 @@ function formats(A) {
 
 // #270 : les articles sans vignette (mail-30, mail-31) sont rendus hors des gabarits du catalogue, que l'empreinte des
 // composants ne couvre pas. Leur structure observée entre au contrat : acceptation d'une vignette vide, nom du bloc, nombre
-// d'images et de liens, ordre des textes. Les styles en restent exclus, comme pour les composants.
+// d'images et de liens, ordre des textes, textes placés dans une balise de titre et dans un lien, champs d'adresse servant de
+// destination. Les styles en restent exclus, comme pour les composants. La liste réunit les deux articles connus et ceux que le
+// modèle déclare : une variante disparue ou ajoutée change le contrat.
 const VARIANTS = ['mail-30', 'mail-31'];
+const variantIds = A => [...new Set([...VARIANTS, ...(A.Model.shortcuts || []).map(s => s.component)])].sort();
 function variants(A) {
   const M = A.Model, R = A.Render;
-  return Object.fromEntries(VARIANTS.map(id => {
+  return Object.fromEntries(variantIds(A).map(id => {
     try {
       const doc = M.create('Contrat', [id]), block = doc.blocks[0];
-      const texts = M.component(id).fields.filter(f => f.type === 'text');
+      const texts = M.component(id).fields.filter(f => f.type === 'text'), urls = M.component(id).fields.filter(f => f.type === 'url');
       block.values.f0 = ''; block.values.f1 = '';
       texts.forEach((f, i) => { block.values[f.key] = `zztexte${i}zz`; });
+      urls.forEach((f, i) => { block.values[f.key] = `https://example.org/zzlien${i}zz`; });
       M.document(doc);
       const html = R.html(doc);
       const order = texts.map((f, i) => [f.key, html.indexOf(`zztexte${i}zz`)]).filter(([, at]) => at >= 0).sort((a, b) => a[1] - b[1]).map(([key]) => key);
+      const inside = pattern => texts.filter((f, i) => [...html.matchAll(pattern)].some(m => m[0].includes(`zztexte${i}zz`))).map(f => f.key);
       return [id, {images: (html.match(/<img\b/gi) || []).length, links: (html.match(/<a\b[^>]*\bhref=/gi) || []).length, order,
+        heading: inside(/<h([1-6])\b[^>]*>[\s\S]*?<\/h\1>/gi), linked: inside(/<a\b[^>]*\bhref=[^>]*>[\s\S]*?<\/a>/gi),
+        targets: urls.filter((f, i) => html.includes(`href="https://example.org/zzlien${i}zz"`)).map(f => f.key),
         label: typeof M.blockLabel === 'function' ? M.blockLabel(block) : null}];
-    } catch { return [id, null]; }
+    } catch (error) { return [id, {error: String(error?.message || error)}]; }
   }));
 }
 

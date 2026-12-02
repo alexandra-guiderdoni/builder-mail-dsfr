@@ -76,6 +76,11 @@
         "f4",
         "f5"
       ],
+      "heading": [
+        "f3"
+      ],
+      "linked": [],
+      "targets": [],
       "label": "Article sans vignette"
     },
     "mail-31": {
@@ -86,6 +91,15 @@
         "f4",
         "f5",
         "f6"
+      ],
+      "heading": [
+        "f4"
+      ],
+      "linked": [
+        "f4"
+      ],
+      "targets": [
+        "f3"
       ],
       "label": "Article sans vignette, avec lien"
     }

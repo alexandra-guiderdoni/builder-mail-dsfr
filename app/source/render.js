@@ -137,7 +137,8 @@
   }
   function plain(value) {
     M.document(value);
-    return [value.subject, ...used(value).map(b => [...M.component(b.component).fields.map(f => f.type === "image" ? "" : b.values[f.key]), ...(b.additionalLinks || []).flatMap(link => [link.label, link.url]), ...(b.source && b.sourceLabel?.trim() ? [b.sourceLabel.trim()] : []), b.source].filter(Boolean).join("\n"))].join("\n\n");
+    // Un article sans vignette n’a pas d’image à décrire : son alternative, même saisie après le retrait, reste hors du texte (#270).
+    return [value.subject, ...used(value).map(b => [...M.component(b.component).fields.map(f => f.type === "image" || (f.type === "alt" && M.withoutThumbnail(b)) ? "" : b.values[f.key]), ...(b.additionalLinks || []).flatMap(link => [link.label, link.url]), ...(b.source && b.sourceLabel?.trim() ? [b.sourceLabel.trim()] : []), b.source].filter(Boolean).join("\n"))].join("\n\n");
   }
   // L’export garde le rendu dérivé et ses styles de tête ; les bornes ajoutées en fin de style
   // ne jouent que si une messagerie retire ces styles, dont les règles !important l’emportent sinon.

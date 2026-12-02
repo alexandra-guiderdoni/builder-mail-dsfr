@@ -17,7 +17,10 @@ node scripts/builder-document.cjs catalogue "$BUILDER" mail-46
 les identifiants nouveaux, absents ou déplacés. Exiger `complete: true` avant
 d’annoncer une couverture du catalogue courant. Les trois capacités
 facultatives du template éditorial ont leur résultat distinct ; leur absence
-n’interdit pas les mises en page natives qui ne les utilisent pas.
+n’interdit pas les mises en page natives qui ne les utilisent pas. Les deux
+articles sans vignette (`mail-30`, `mail-31`) ne sont pas facultatifs : le
+contrat fixe leur structure, et une variante absente ou modifiée bloque toute
+fabrication, même d’un document qui ne les emploie pas.
 
 `inventoryComplete` ne suffit pas : `contract.unchanged` doit aussi être vrai.
 Le contrat de `assets/builder-contract.json` contrôle, pour chaque composant,

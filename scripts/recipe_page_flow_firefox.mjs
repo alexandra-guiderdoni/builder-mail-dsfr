@@ -122,7 +122,7 @@ try {
     const preview=await child(),data=await dimensions();
     const zoom=factor===2?qualifyZoom(zoomReferences[surface],data.viewport,factor):{requestedFactor:factor,method:'Reference profile, viewport deliberately resized',absoluteZoomVerified:false};
     if(factor===2){receipt.zoomChecks.push({surface,phase:'case',...zoom});assert(zoom.qualified,'Zoom du cas non qualifié : '+JSON.stringify(zoom));}
-    assert(data.list.client>=data.list.scroll-1);assert(data.catalogue.client>=data.catalogue.scroll-1);assert.equal(data.catalogue.size,data.viewport.width<=575?1:63);assert.equal(data.catalogue.count,53);assert.equal(data.catalogue.groups,9);
+    assert(data.list.client>=data.list.scroll-1);assert(data.catalogue.client>=data.catalogue.scroll-1);assert.equal(data.catalogue.size,data.viewport.width<=575?1:63);assert.equal(data.catalogue.count,54);assert.equal(data.catalogue.groups,9);
     assert(data.text.client>=data.text.scroll-1&&data.text.height>500);assert(data.json.height<300&&data.json.scroll>data.json.client);
     assert(data.pageWidth<=data.viewport.width+1);
     const name=surface+'-'+factor+'-'+(width||'natif'),artifact=path.join(out,name+'.json');

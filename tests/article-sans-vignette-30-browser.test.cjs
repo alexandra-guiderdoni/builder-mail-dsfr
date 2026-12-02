@@ -107,3 +107,76 @@ test('#270 : la liste propose « Article sans vignette » après « Article avec
     assert.deepEqual(observations.errors, []);
   } finally { await browser.close(); }
 });
+
+// Relecture Codex de #271 : une adresse saisie sans être appliquée ne doit pas masquer le retrait de la vignette locale,
+// toujours active ; le retrait abandonne aussi ce brouillon. Même parcours pour mail-31.
+for (const component of ['mail-30', 'mail-31']) test(`#270 : ${component} avec vignette locale et adresse non appliquée garde « Retirer la vignette »`, async () => {
+  const browser = await chromium.launch({headless: true});
+  try {
+    const {page, observations} = await open(browser);
+    await expand(page, 'Ajouter un composant');
+    await page.locator('#catalogue').selectOption(component);
+    await click(page, '[data-action=add-block]'); await saved(page);
+    await page.locator('[data-image-source="f0"]').selectOption('remote');
+    await page.locator('[data-remote-image-url="f0"]').fill('https://images.example/brouillon.png');
+    assert.equal(await page.locator('[data-block-action=remove-image]').count(), 1, 'la vignette locale reste active : son retrait reste proposé');
+    await click(page, '[data-block-action=remove-image]'); await saved(page);
+    const state = await block(page);
+    assert.equal(state.f0, ''); assert.equal(state.remote, null);
+    assert.match(state.label, /^Article sans vignette/);
+    assert.deepEqual(await page.evaluate(() => [...MailBuilder.drafts.values()].map(d => d.value)), []);
+    assert.deepEqual(observations.errors, []);
+  } finally { await browser.close(); }
+});
+
+test('#270 : après un retrait en ligne, focus, annonce et aperçu suivent ; copie et export rendent l’article sans vignette', async () => {
+  const browser = await chromium.launch({headless: true});
+  try {
+    const png = await fs.readFile(PNG);
+    const {page, observations} = await open(browser, {}, async p => p.route('https://images.example/**', route => route.fulfill({status: 200, contentType: 'image/png', body: png})));
+    await addMail30(page);
+    await page.locator('[data-image-source="f0"]').selectOption('remote');
+    const input = page.locator('[data-remote-image-url="f0"]');
+    await input.fill(ADDRESS); await input.press('Enter');
+    await page.waitForFunction(url => MailBuilder.doc().blocks.find(b => b.id === MailBuilder.selected)?.remoteImages?.f0 === url, ADDRESS); await saved(page);
+    const preview = page.frameLocator('#preview');
+    await preview.locator(`img[src="${ADDRESS}"]`).waitFor();
+    await click(page, '[data-block-action=remove-image]'); await saved(page);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'field-f0');
+    assert.equal(await page.locator('#notice').textContent(), `Vignette retirée du bloc ${g('Article avec vignette')}.`);
+    await preview.locator(`img[src="${ADDRESS}"]`).waitFor({state: 'detached'});
+    // Copie et export, avec et sans lien source : aucune image ajoutée par l’article, titre présent, lien source seulement s’il est renseigné.
+    const outputs = await page.evaluate(() => {
+      const A = MailBuilder, M = A.Model, images = html => (html.match(/<img\b/gi) || []).length;
+      const base = M.create('Témoin', [5]), bare = M.create('Article', [5, 'mail-30-sans-image']), linked = M.create('Article', [5, 'mail-30-sans-image']);
+      for (const d of [bare, linked]) d.blocks[1].values.f3 = 'Titre synthétique sans vignette';
+      linked.blocks[1].source = 'https://example.org/source';
+      return [base, bare, linked].map(d => ({copy: A.Render.clipboardHtml(d), file: A.Render.exportHtml(d)})).map(o => ({copyImages: images(o.copy), fileImages: images(o.file), copy: o.copy, file: o.file}));
+    });
+    const [base, bare, linked] = outputs;
+    for (const out of [bare, linked]) {
+      assert.equal(out.copyImages, base.copyImages); assert.equal(out.fileImages, base.fileImages);
+      assert.ok(out.copy.includes('Titre synthétique sans vignette') && out.file.includes('Titre synthétique sans vignette'));
+    }
+    assert.ok(!bare.copy.includes('https://example.org/source') && !bare.file.includes('https://example.org/source'));
+    assert.ok(linked.copy.includes('href="https://example.org/source"') && linked.file.includes('href="https://example.org/source"'));
+    assert.deepEqual(observations.errors, []);
+  } finally { await browser.close(); }
+});
+
+// Relecture Codex de #271 : un fichier v2 peut porter une vignette en ligne, f0 vide et une alternative. Revenir au fichier
+// local laisse l’article sans vignette : son alternative ne doit pas rester dans la composition.
+test('#270 : revenir au fichier local sans vignette locale vide l’alternative', async () => {
+  const browser = await chromium.launch({headless: true});
+  try {
+    const {page, observations} = await open(browser);
+    await page.evaluate(address => MailBuilder.State.change(lib => {
+      const d = lib.documents.find(d => d.id === lib.activeId), b = MailBuilder.Model.createBlock('mail-30');
+      b.values.f0 = ''; b.values.f1 = 'Alternative de la vignette en ligne'; b.remoteImages = {f0: address}; d.blocks = [b]; MailBuilder.selected = b.id;
+    }), ADDRESS); await saved(page);
+    await page.locator('[data-image-source="f0"]').selectOption('local');
+    await page.waitForFunction(() => !MailBuilder.doc().blocks[0].remoteImages); await saved(page);
+    assert.deepEqual(await block(page), {component: 'mail-30', f0: '', f1: '', remote: null, label: 'Article sans vignette'});
+    assert.deepEqual(observations.errors, []);
+  } finally { await browser.close(); }
+});

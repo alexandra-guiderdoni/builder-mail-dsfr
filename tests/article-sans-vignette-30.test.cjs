@@ -111,3 +111,24 @@ test('le schéma JSON accepte une vignette vide pour mail-30 et mail-31, et pour
     for (const f of c.fields.filter(f => f.type === 'image')) assert.ok(schema.$defs[c.id].properties.values.properties[f.key].pattern, c.id + '/' + f.key);
   }
 });
+
+// Audit ShipGuard de #271 : l’alternative reste éditable après le retrait ; saisie ensuite, elle n’entre pas dans le HTML
+// (aucune image) et ne doit pas non plus entrer dans le texte brut copié. Même règle pour mail-31.
+test('le texte brut n’emporte pas l’alternative d’un article sans vignette', () => {
+  for (const id of ['mail-30', 'mail-31']) {
+    const doc = M.create('Texte brut', [5, id]), block = doc.blocks[1];
+    block.values.f0 = ''; block.values.f1 = 'Alternative saisie après le retrait';
+    assert.ok(!R.plain(doc).includes('Alternative saisie après le retrait'), id);
+    assert.ok(!R.html(doc).includes('Alternative saisie après le retrait'), id);
+    const pictured = M.create('Texte brut', [5, id]); pictured.blocks[1].values.f1 = 'Alternative de la vignette';
+    assert.ok(R.plain(pictured).includes('Alternative de la vignette'), id + ' avec vignette');
+  }
+});
+
+// Audit ShipGuard de #271 : le schéma (Python) répète la liste des articles à vignette facultative du modèle ; elles doivent
+// rester identiques.
+test('le schéma ouvre la vignette vide exactement aux articles à raccourci du modèle', () => {
+  const schema = JSON.parse(execFileSync('python3', ['-c', 'import json;from scripts.catalogue import compile_catalogue;from scripts.interchange import schema;print(json.dumps(schema(compile_catalogue())))'], {encoding: 'utf8'}));
+  const open = MailBuilder.catalog.components.filter(c => schema.$defs[c.id].properties.values.properties.f0?.anyOf).map(c => c.id);
+  assert.deepEqual(open, M.shortcuts.map(s => s.component));
+});
