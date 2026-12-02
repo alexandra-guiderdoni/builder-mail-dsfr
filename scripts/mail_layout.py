@@ -323,19 +323,32 @@ def hide_dark_variant_for_word(root):
         siblings[position : position + 1] = [NOT_WORD_START, row, NOT_WORD_END]
 
 
-TAHOMA = re.compile(r"font-family:\s*Tahoma,\s*Geneva,\s*sans-serif", re.IGNORECASE)
+# Déclaration complète seulement : une pile prolongée (« sans-serif, monospace ») est un gabarit inattendu.
+TAHOMA = re.compile(
+    r"font-family:\s*Tahoma,\s*Geneva,\s*sans-serif(?=\s*(?:!important\s*)?(?:;|$))", re.IGNORECASE
+)
+ANY_TAHOMA = re.compile(r"\bTahoma\b", re.IGNORECASE)
+AVENIR = re.compile(r"font-family:\s*Avenir,\s*Tahoma,\s*Geneva,\s*sans-serif", re.IGNORECASE)
 MARIANNE = "font-family: 'Marianne', Arial, Helvetica, sans-serif"
 
 
 def marianne_text(root, index):
     # #266 : le gabarit écrit tous ses textes en Marianne, sauf ceux de mail-07 et mail-51, en Tahoma (cellule et
     # texte). Ils prennent la police des autres ; le gabarit lui-même, et donc l’empreinte du catalogue, ne change pas.
+    # Le texte de remplacement d’une image, affiché quand la messagerie bloque les images, prend la police de l’image :
+    # elle la déclare elle-même, sans toucher à son parent, dont la police règle la hauteur de ligne de la cellule.
     count = 0
     for node in root.elements():
-        style = node.attrs.get("style")
-        if style and TAHOMA.search(style):
-            node.attrs["style"], found = TAHOMA.subn(MARIANNE, style)
+        style = node.attrs.get("style") or ""
+        if TAHOMA.search(style):
+            style, found = TAHOMA.subn(MARIANNE, style)
+            node.attrs["style"] = style
             count += found
+        # Reste admis : la pile « Avenir, Tahoma » des liens d’image de mail-46, qui ne porte aucun texte.
+        if ANY_TAHOMA.search(AVENIR.sub("", style)):
+            raise ValueError(f"Police Tahoma non qualifiée dans mail-{index:02}.")
+        if node.tag == "img" and (node.attrs.get("alt") or "").strip():
+            node.style(MARIANNE, prepend=True)
     if count != (2 if index in [7, 51] else 0):
         raise ValueError(f"Police Tahoma non qualifiée dans mail-{index:02}.")
 

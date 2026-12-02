@@ -183,7 +183,7 @@
       const flat = preheader.cloneNode(true); for (const line of flat.querySelectorAll("br")) line.replaceWith(" ");
       const text = flat.textContent.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/-/g, "&#45;");
       preheader.before(doc.createComment("[if !mso]><!")); preheader.after(doc.createComment("<![endif]"));
-      preheader.nextSibling.after(comment('<div style="font-size:1px;line-height:1px;color:#ffffff;mso-line-height-rule:exactly;">' + text + "</div>"));
+      preheader.nextSibling.after(comment(`<div style="font-size:1px;line-height:1px;color:#ffffff;mso-line-height-rule:exactly;${MARIANNE}">` + text + "</div>"));
     }
     // Word donne à une liste son propre retrait, 48 px, et ignore celui de l’atelier : les puces étaient décalées. Il
     // lit seul une ouverture de liste dont la marge ramène ce retrait à celui de l’aperçu ; les autres moteurs gardent

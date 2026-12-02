@@ -3,6 +3,7 @@
 ## 2 décembre 2026 - Police Marianne sur tous les textes du courriel (#266)
 
 - **Textes hors Marianne :** l’article sans image était en Arial ; le lien « Consulter la source », le texte de prévisualisation (mail-07) et le texte de clôture (mail-51) étaient en Tahoma, comme le corps du document. Ils déclarent maintenant `'Marianne', Arial, Helvetica, sans-serif`, comme les autres textes du gabarit, en copie et en téléchargement.
+- **Outlook classique et images bloquées :** la copie du pré-en-tête réservée à Word, et le texte de remplacement des images (logos, illustrations), affiché quand la messagerie bloque les images, déclarent aussi Marianne ; ils héritaient de Tahoma ou d’Avenir. La police est posée sur l’image elle-même : le rendu des images affichées ne change pas d’un pixel.
 - **Gabarit inchangé :** mail-07 et mail-51 sont convertis à la génération du catalogue ; le gabarit de référence, l’empreinte du catalogue et le format des compositions ne changent pas.
 - **Limite :** la police ne s’affiche que si elle est installée chez le lecteur ; sinon Arial prend le relais.
 
