@@ -48,9 +48,11 @@ test('52 composants : présentation CSS, bornes responsive, contenus longs, espa
     const alternate = 'data:image/png;base64,' + (await fs.readFile(path.join(root, 'app/assets/icon-192.png'))).toString('base64');
     const documents = await page.evaluate(image => {
       const A = MailBuilder, M = A.Model, R = A.Render;
+      // #266 : mail-07 et mail-51 passent de Tahoma à Marianne, la police des autres textes du gabarit ; seul écart admis.
+      const marianne = (id, template) => ['mail-07', 'mail-51'].includes(id) ? template.replace(/font-family:\s*Tahoma,\s*Geneva,\s*sans-serif/gi, "font-family: 'Marianne', Arial, Helvetica, sans-serif") : template;
       return Array.from({length: 52}, (_, component) => {
         const doc = M.create('Recette de présentation', [component]), block = doc.blocks[0], definition = M.component(block.component);
-        const reference = `<!doctype html><html lang="fr"><head><style>${A.catalog.css}</style></head><body style="font-family:Tahoma,Geneva,sans-serif;">${definition.template.replace(/\{\{(f\d+)\}\}/g, (_, key) => R.escape(block.values[key]))}</body></html>`;
+        const reference = `<!doctype html><html lang="fr"><head><style>${A.catalog.css}</style></head><body style="font-family:Tahoma,Geneva,sans-serif;">${marianne(block.component, definition.template).replace(/\{\{(f\d+)\}\}/g, (_, key) => R.escape(block.values[key]))}</body></html>`;
         const normal = {html: R.html(doc), copy: R.clipboardHtml(doc)};
         for (const field of definition.fields) {
           if (field.type === 'text') block.values[field.key] = 'Présentation détaillée du dossier et des décisions à partager. '.repeat(4) + 'DossierSansEspaces'.repeat(8);

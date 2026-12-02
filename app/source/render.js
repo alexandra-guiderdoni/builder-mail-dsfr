@@ -3,6 +3,8 @@
   "use strict";
   const A = window.MailBuilder, M = A.Model;
   const escape = value => String(value).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
+  // Police des textes du gabarit DSFR (#266) : tout texte ajouté par le builder la déclare aussi.
+  const MARIANNE = "font-family:'Marianne',Arial,Helvetica,sans-serif";
   function editorialFrame(content) {
     return `<table role="presentation" class="darkmode" style="width:100%;border:0;border-spacing:0;background-color:#ffffff"><tr><td style="padding:0;text-align:center"><table role="presentation" class="wlkm-mw darkmode" style="width:620px;margin:0 auto;border:0;border-spacing:0;background:linear-gradient(90deg,#ffffff 0%,#eaeaea 5%,#eaeaea 95%,#ffffff 100%)"><tr><td style="padding:0"><table role="presentation" class="wlkm-mw darkmode" style="width:600px;margin:0 auto;border-left:1px solid #e5e5e5;border-right:1px solid #e5e5e5;border-spacing:0;background-color:#ffffff"><tr><td style="padding:0"><table role="presentation" class="wlkm-cl darkmode" style="width:496px;max-width:496px;margin:0 auto;border:0;border-spacing:0;border-collapse:collapse">${content}</table></td></tr></table></td></tr></table></td></tr></table>`;
   }
@@ -10,7 +12,7 @@
     const pretext = values.f2.trim() ? '<div class="darkmode-1" style="font-size:13px;line-height:20px;color:#666666;margin:0 0 4px">{{f2}}</div>' : "";
     const metadata = values.f5.trim() ? '<div class="darkmode-1" style="font-size:13px;line-height:20px;color:#666666;margin:2px 0 0">{{f5}}</div>' : "";
     const ending = values.f6.trim() ? '<div class="darkmode-1" style="font-size:13px;line-height:20px;color:#666666;margin:4px 0 0">{{f6}}</div>' : "";
-    return editorialFrame(`<tr><td class="darkmode-1" style="padding:14px 10px 16px;border-bottom:1px solid #e5e5e5;font-family:Arial,Helvetica,sans-serif;text-align:left;overflow-wrap:anywhere;word-break:break-word">${pretext}<div style="font-size:18px;line-height:26px;font-weight:700;margin:0">{{heading_open_f4}}<a href="{{f3}}" style="color:#000091;font-size:18px;line-height:26px;font-weight:700;text-decoration:none">{{f4}}</a>{{heading_close_f4}}</div>${metadata}${ending}</td></tr>`);
+    return editorialFrame(`<tr><td class="darkmode-1" style="padding:14px 10px 16px;border-bottom:1px solid #e5e5e5;${MARIANNE};text-align:left;overflow-wrap:anywhere;word-break:break-word">${pretext}<div style="font-size:18px;line-height:26px;font-weight:700;margin:0">{{heading_open_f4}}<a href="{{f3}}" style="color:#000091;font-size:18px;line-height:26px;font-weight:700;text-decoration:none">{{f4}}</a>{{heading_close_f4}}</div>${metadata}${ending}</td></tr>`);
   }
   // Les liens supplémentaires de mail-50 reprennent le lien du gabarit, à la suite du premier :
   // cadre, polices et couleurs restent ceux du catalogue, et les intitulés se replient comme lui.
@@ -33,7 +35,7 @@
   // (mail-04/07/51), l'ancienne table externe reste utilisée pour préserver le lien.
   function injectSourceLink(result, source, label) {
     const safeLabel = escape(label?.trim() || "Consulter la source");
-    const row = `<tr><td class="darkmode-1" style="padding:0 10px 16px 10px;font-family:Tahoma,Geneva,sans-serif;font-size:14px;line-height:20px;text-align:left;overflow-wrap:anywhere;word-break:break-word"><a href="${escape(source)}" style="color:#000091">${safeLabel}</a></td></tr>`;
+    const row = `<tr><td class="darkmode-1" style="padding:0 10px 16px 10px;${MARIANNE};font-size:14px;line-height:20px;text-align:left;overflow-wrap:anywhere;word-break:break-word"><a href="${escape(source)}" style="color:#000091">${safeLabel}</a></td></tr>`;
     const frameOpenRe = /<table\b[^>]*\bclass="wlkm-cl darkmode"[^>]*>/i;
     const openMatch = frameOpenRe.exec(result);
     if (openMatch) {
@@ -53,10 +55,10 @@
         }} else depth++;
       }
     }
-    return result + `<table role="presentation" style="text-align:left;text-align:start;width:100%;border-spacing:0;border:0"><tr><td style="padding:0;text-align:center;overflow-wrap:anywhere;word-break:break-word"><table role="presentation" style="text-align:left;text-align:start;width:100%;max-width:600px;margin-left:auto;margin-right:auto"><tr><td style="padding:8px 52px 20px;font-family:Tahoma,Geneva,sans-serif;font-size:14px;overflow-wrap:anywhere;word-break:break-word"><a href="${escape(source)}" style="color:#000091">${safeLabel}</a></td></tr></table></td></tr></table>`;
+    return result + `<table role="presentation" style="text-align:left;text-align:start;width:100%;border-spacing:0;border:0"><tr><td style="padding:0;text-align:center;overflow-wrap:anywhere;word-break:break-word"><table role="presentation" style="text-align:left;text-align:start;width:100%;max-width:600px;margin-left:auto;margin-right:auto"><tr><td style="padding:8px 52px 20px;${MARIANNE};font-size:14px;overflow-wrap:anywhere;word-break:break-word"><a href="${escape(source)}" style="color:#000091">${safeLabel}</a></td></tr></table></td></tr></table>`;
   }
   // Pré-en-tête (#41) : texte masqué par la technique usuelle, compatible Outlook (mso-hide).
-  const PREHEADER = "mail-00", preheaderTemplate = '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">{{f0}}</div>';
+  const PREHEADER = "mail-00", preheaderTemplate = `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;${MARIANNE}">{{f0}}</div>`;
   // Seul le premier mail-00 est utilisé ; il passe en tête du corps, où les messageries lisent l'aperçu.
   function used(value) {
     const first = value.blocks.find(b => b.component === PREHEADER);

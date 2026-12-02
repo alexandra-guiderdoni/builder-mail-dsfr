@@ -15,7 +15,9 @@ test('les titres natifs préservent le visuel canonique des 52 composants en cla
    const current=MailBuilder.Render.html(doc),canonical=doc.blocks.map(b=>{
     if(b.component==='mail-00')return '';// #41 : le pré-en-tête masqué n'a aucune emprise visuelle
     const c=MailBuilder.Model.component(b.component),types=new Map(c.fields.map(f=>[f.key,f.type]));
-    return c.template.replace(/\{\{(f\d+)\}\}/g,(_,key)=>{const text=MailBuilder.Render.escape(b.values[key]);return types.get(key)==='text'?text.replace(/\n/g,'<br>'):text;});
+    // #266 : mail-07 et mail-51 passent de Tahoma à Marianne, la police des autres textes du gabarit ; seul écart admis.
+    const template=['mail-07','mail-51'].includes(b.component)?c.template.replace(/font-family:\s*Tahoma,\s*Geneva,\s*sans-serif/gi,"font-family: 'Marianne', Arial, Helvetica, sans-serif"):c.template;
+    return template.replace(/\{\{(f\d+)\}\}/g,(_,key)=>{const text=MailBuilder.Render.escape(b.values[key]);return types.get(key)==='text'?text.replace(/\n/g,'<br>'):text;});
    }).join('\n');
    return {name:doc.name,blocks:doc.blocks.map(b=>b.component),before:current.replace(/(<body[^>]*>)[\s\S]*(<\/body>)/,(_,start,end)=>start+canonical+end),after:current};
   }),lib);

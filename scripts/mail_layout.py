@@ -323,9 +323,27 @@ def hide_dark_variant_for_word(root):
         siblings[position : position + 1] = [NOT_WORD_START, row, NOT_WORD_END]
 
 
+TAHOMA = re.compile(r"font-family:\s*Tahoma,\s*Geneva,\s*sans-serif", re.IGNORECASE)
+MARIANNE = "font-family: 'Marianne', Arial, Helvetica, sans-serif"
+
+
+def marianne_text(root, index):
+    # #266 : le gabarit écrit tous ses textes en Marianne, sauf ceux de mail-07 et mail-51, en Tahoma (cellule et
+    # texte). Ils prennent la police des autres ; le gabarit lui-même, et donc l’empreinte du catalogue, ne change pas.
+    count = 0
+    for node in root.elements():
+        style = node.attrs.get("style")
+        if style and TAHOMA.search(style):
+            node.attrs["style"], found = TAHOMA.subn(MARIANNE, style)
+            count += found
+    if count != (2 if index in [7, 51] else 0):
+        raise ValueError(f"Police Tahoma non qualifiée dans mail-{index:02}.")
+
+
 def css_template(index, source):
     root = Fragment(source).root
     native_columns(root, index)
+    marianne_text(root, index)
     normalized = []
     for node in root.elements():
         defaults = (

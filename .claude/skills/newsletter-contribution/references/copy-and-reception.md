@@ -99,7 +99,9 @@ comme texte » n’a pas été trouvé par « Joindre un fichier », « Parcouri
 la fenêtre n’a qu’un bouton « Insérer ». Depuis #257, le cadre y est continu, le contenu centré dans son cadre et le
 titre à sa taille ; avant, un blanc séparait les blocs. Écarts normaux avec
 l’aperçu : police de repli Arial si Marianne n’est pas installée sur le poste
-(elle s’affiche une fois installée), puces un peu plus petites, logo de
+(elle s’affiche une fois installée ; depuis #266, tous les textes la déclarent,
+y compris l’article sans image, le lien source, mail-07 et mail-51), puces un
+peu plus petites, logo de
 l’opérateur un peu plus petit. Retrait des listes et écart du logo de
 l’opérateur conformes à l’aperçu. Le courriel
 copié est centré dans la fenêtre du message, dans Outlook classique comme dans
