@@ -36,8 +36,11 @@ test('les 52 composants gardent exactement leur HTML par défaut et le catalogue
   // #41 : seul mail-00 change (pré-en-tête masqué) ; les 51 autres composants gardent leurs octets, vérifiés un à un contre la base.
   // #255 : mail-02, mail-03, mail-47 et mail-48 gagnent chacun les deux marqueurs qui excluent pour Word la ligne du logo
   // sombre, soit 35 octets ; les 48 autres gardent leurs octets, vérifiés un à un contre la base.
-  assert.equal(hash(R.html(doc)), '1f825652a6f46cf5f98fd0ee3259b31ad82bf6d54808b7d293d1134f64797a2a');
-  for (const [index, expected] of [[31, '4eccb52993ec177c37d5a9a4d8abec71597576c8ec6c4e5dc23a8cac30a2faa1'], [50, '54609b46f1a7a3f20c5991476661f3fbaa2af26b435d73d0d96774409480a406']]) {
+  // #266 : mail-00 (pré-en-tête, 49 octets), mail-07 et mail-51 (48 octets chacun) passent en Marianne, et chaque image à
+  // texte de remplacement déclare Marianne (64 octets par image : mail-02, 03, 04, 06, 26 à 33, 37, 38, 46, 47 et 48) ;
+  // les 32 autres gardent leurs octets, vérifiés un à un contre la base.
+  assert.equal(hash(R.html(doc)), '31fe6017e377ff59473265dc55ca6995d0a50925a7e4ed0120c3d803ebd98bb5');
+  for (const [index, expected] of [[31, '873879c9624f45fcb2b09c9565c55a672c0b1c288733e749fba642f2e9dcbc4a'], [50, '54609b46f1a7a3f20c5991476661f3fbaa2af26b435d73d0d96774409480a406']]) {
     assert.equal(hash(R.html(M.create('Valeurs par défaut', [index]))), expected);
   }
   const defaultFooter = M.create('Sans option', [50]), html = R.html(defaultFooter);

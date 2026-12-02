@@ -1,5 +1,12 @@
 # Historique des livraisons
 
+## 2 décembre 2026 - Police Marianne sur tous les textes du courriel (#266)
+
+- **Textes hors Marianne :** l’article sans image était en Arial ; le lien « Consulter la source », le texte de prévisualisation (mail-07) et le texte de clôture (mail-51) étaient en Tahoma, comme le corps du document. Ils déclarent maintenant `'Marianne', Arial, Helvetica, sans-serif`, comme les autres textes du gabarit, en copie et en téléchargement.
+- **Outlook classique et images bloquées :** la copie du pré-en-tête réservée à Word, et le texte de remplacement des images (logos, illustrations), affiché quand la messagerie bloque les images, déclarent aussi Marianne ; ils héritaient de Tahoma ou d’Avenir. La police est posée sur l’image elle-même : le rendu des images affichées ne change pas d’un pixel.
+- **Gabarit inchangé :** mail-07 et mail-51 sont convertis à la génération du catalogue ; le gabarit de référence, l’empreinte du catalogue et le format des compositions ne changent pas.
+- **Limite :** la police ne s’affiche que si elle est installée chez le lecteur ; sinon Arial prend le relais.
+
 ## 30 novembre 2026 - « Article sans image » dans la liste des composants
 
 - **Article introuvable :** un utilisateur ne trouvait pas « Article sans image » dans la liste des composants et dupliquait celui de l’exemple. Il manquait dans la liste : on l’obtenait par « Retirer l’image » sur un article avec vignette, ou en dupliquant un article des exemples. La liste le propose maintenant, juste après « Article avec vignette et lien », dans la même famille ; la recherche le trouve par « sans image », « sans photo », « sans vignette » ou « texte seul », mais pas par « image » ni « photo » cherchés seuls. Il ajoute ce même article, image déjà retirée, avec son aperçu sans vignette.
