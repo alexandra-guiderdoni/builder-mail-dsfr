@@ -1,5 +1,10 @@
 # Historique des livraisons
 
+## 3 décembre 2026 - Restauration : une promesse de récupération exacte (#261)
+
+- **Promesse trop large :** après « Restaurer une sauvegarde », la fenêtre de confirmation et l’annonce assuraient que les newsletters remplacées restaient récupérables par « Restaurer l’état précédent ». L’état précédent ne garde que ce qui précède le dernier enregistrement réussi : « Enregistrer maintenant », l’ouverture d’une autre newsletter ou une écriture automatique le remplacent, même sans modification. Les deux messages disent maintenant « jusqu’au prochain enregistrement, automatique ou manuel ».
+- **Exporter d’abord :** la fenêtre commence par la seule façon sûre de garder ses newsletters, en nommant le bouton « Exporter d’abord vos newsletters », et corrige « Exportez-la » en « exportez-les ». Le comportement du stockage et l’ordre des boutons ne changent pas ; le guide d’utilisation est aligné.
+
 ## 2 décembre 2026 - Retirer la vignette de « Article avec vignette » (#270)
 
 - **Vignette imposée :** « Article avec vignette » (mail-30) exigeait sa vignette ; seul l’article avec lien (mail-31) pouvait la perdre. Il se comporte maintenant comme lui : bouton « Retirer la vignette », en image locale comme en ligne, qui vide aussi l’alternative et l’adresse saisie, garde le focus sur le champ de la vignette et annonce « Vignette retirée du bloc… ». Le champ devient « Vignette facultative », la mention vide « Sans vignette ».

@@ -160,6 +160,8 @@
   });
   // Restaurer une sauvegarde (#200) : un export de bibliothèque remplace toute la bibliothèque, après confirmation,
   // par le point d’entrée commun (#208). Tout autre fichier est refusé avant la fenêtre, sans rien changer.
+  // #261 : l’état précédent est décalé par tout enregistrement réussi, même sans modification (« Enregistrer maintenant »,
+  // ouverture d’une autre newsletter, écriture automatique) : les messages ne promettent la récupération que jusque-là.
   const counted = lib => [[lib.documents.length, "newsletter"], [lib.templates.length, "modèle"], [lib.identities.length, "identité"]].map(([n, noun]) => `${n} ${noun}${n > 1 ? "s" : ""}`).join(", ");
   let restoring = null, restoringBusy = false;
   async function chooseRestore(file) {
@@ -169,7 +171,7 @@
     if (raw?.schema !== "dsfr-mail/library") throw new Error(["dsfr-mail/document", "builder-mail-prototype/1"].includes(raw?.schema) ? "Ce fichier contient une seule newsletter : utilisez « Ajouter une newsletter ou une sauvegarde depuis un fichier ». Vos newsletters sont inchangées." : "Ce fichier n’est pas une sauvegarde de l’atelier. Vos newsletters sont inchangées.");
     const incoming = await A.Imports.prepare(text);
     restoring = {library: incoming.value, name: file.name, note: A.Imports.upgradedNote(incoming)};
-    get("restore-dialog-description").textContent = `Le fichier « ${file.name} » contient ${counted(incoming.value)}. Il remplacera le contenu actuel de ce navigateur : ${counted(A.library)}. Vos newsletters actuelles resteront récupérables par « Restaurer l’état précédent ». Exportez-la d’abord pour en garder un fichier.${restoring.note}`;
+    get("restore-dialog-description").textContent = `Le fichier « ${file.name} » contient ${counted(incoming.value)}. Il remplacera le contenu actuel de ce navigateur : ${counted(A.library)}. Pour garder vos newsletters actuelles, exportez-les d’abord avec « Exporter d’abord vos newsletters ». Sinon, « Restaurer l’état précédent » ne les rend que jusqu’au prochain enregistrement, automatique ou manuel.${restoring.note}`;
     get("restore-dialog-error").textContent = "";
     get("restore-dialog").showModal(); get("restore-cancel").focus();
   }
@@ -188,7 +190,7 @@
       await A.State.replaceLibrary(M.copy(target.library), {reason: "remplacement", keepPrevious: true});
       restoring = null; get("restore-dialog").close();
       refresh(); show(false); get("home-title").focus();
-      A.notice(`Sauvegarde « ${target.name} » restaurée : ${counted(A.library)}. Les newsletters précédentes restent récupérables par « Restaurer l’état précédent ».${target.note}`);
+      A.notice(`Sauvegarde « ${target.name} » restaurée : ${counted(A.library)}. Les newsletters précédentes restent récupérables par « Restaurer l’état précédent » jusqu’au prochain enregistrement, automatique ou manuel.${target.note}`);
     } catch (cause) { get("restore-dialog-error").textContent = cause.message; }
     finally { restoringBusy = false; get("restore-confirm").disabled = get("restore-cancel").disabled = get("restore-export").disabled = false; }
   });
