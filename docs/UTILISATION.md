@@ -93,7 +93,7 @@ Dans « Sauvegarde et import » :
 - « Exporter la newsletter ouverte » produit un fichier de travail JSON avec ses images.
 - « Exporter Mes newsletters » transporte l’ensemble, modèles et identités compris.
 - Importer un fichier ajoute ses éléments aux éléments existants, avec de nouveaux identifiants. Un fichier du prototype est converti en composition de l’atelier.
-- « Restaurer une sauvegarde » remplace toutes les newsletters, modèles et identités par ceux d’une sauvegarde exportée, après confirmation. La fenêtre propose d’exporter d’abord vos newsletters actuelles ; elles restent aussi récupérable par « Restaurer l’état précédent ». Une newsletter seule, des données enregistrées brutes ou un fichier d’un autre catalogue sont refusés sans rien changer. En cas d’échec d’écriture, vos newsletters actuelles restent affichées et enregistrées.
+- « Restaurer une sauvegarde » remplace toutes les newsletters, modèles et identités par ceux d’une sauvegarde exportée, après confirmation. La fenêtre propose d’exporter d’abord vos newsletters actuelles : c’est la seule façon de les garder. « Restaurer l’état précédent » ne les rend que jusqu’au prochain enregistrement, automatique ou manuel, y compris « Enregistrer maintenant » ou l’ouverture d’une autre newsletter. Une newsletter seule, des données enregistrées brutes ou un fichier d’un autre catalogue sont refusés sans rien changer. En cas d’échec d’écriture, vos newsletters actuelles restent affichées et enregistrées.
 
 Le HTML téléchargé est une sortie pour la messagerie ; conserver aussi le JSON pour reprendre l’édition. L’import ne reconstruit pas une composition à partir d’un HTML arbitraire.
 

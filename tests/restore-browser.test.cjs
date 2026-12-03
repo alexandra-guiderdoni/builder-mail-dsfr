@@ -87,3 +87,41 @@ test('#200 échec d’écriture pendant la restauration : la bibliothèque actue
     assert.doesNotMatch(await page.locator('#notice').textContent(), /restaurée/);
   } finally { await browser.close(); }
 });
+
+// #261 : l’état précédent ne garde que ce qui précède le dernier enregistrement réussi ; « Enregistrer maintenant »,
+// ouvrir une autre newsletter ou une écriture automatique le décalent sans modification. Les deux messages de la
+// restauration ne promettent donc la récupération que jusqu’au prochain enregistrement, et la fenêtre conseille l’export.
+const reserve = /jusqu’au prochain enregistrement, automatique ou manuel/;
+test('#261 la fenêtre et l’annonce de restauration ne promettent la récupération que jusqu’au prochain enregistrement', async () => {
+  const browser = await chromium.launch({headless: true});
+  try {
+    const {page} = await open(browser); await library(page, ['Invitation', 'Revue de presse']);
+    await choose(page, 'sauvegarde.json', await backup(page, ['Sauvegardée']));
+    await page.locator(dialog).waitFor({state: 'visible'});
+    const description = await page.locator('#restore-dialog-description').textContent();
+    assert.match(description, reserve, description);
+    assert.match(description, /Pour garder vos newsletters actuelles, exportez-les d’abord avec « Exporter d’abord vos newsletters »/, description);
+    assert.doesNotMatch(description, /Exportez-la/, description);
+    assert.match(description, new RegExp(await page.locator('#restore-export').textContent()), 'la consigne nomme le bouton tel qu’il est affiché');
+    await page.locator('#restore-confirm').click(); await page.locator(dialog).waitFor({state: 'hidden'});
+    const notice = await page.locator('#notice').textContent();
+    assert.match(notice, /restaurée/); assert.match(notice, reserve, notice);
+  } finally { await browser.close(); }
+});
+
+test('#261 « Restaurer l’état précédent » rend les newsletters remplacées avant tout enregistrement, plus après « Enregistrer maintenant »', async () => {
+  const browser = await chromium.launch({headless: true});
+  try {
+    for (const saveFirst of [false, true]) {
+      const {page} = await open(browser); await library(page, ['Invitation', 'Revue de presse']);
+      await choose(page, 'sauvegarde.json', await backup(page, ['Sauvegardée']));
+      await page.locator(dialog).waitFor({state: 'visible'});
+      await page.locator('#restore-confirm').click(); await page.locator(dialog).waitFor({state: 'hidden'});
+      if (saveFirst) { await expand(page, 'Sauvegarde et import'); await page.locator('[data-action="save-now"]').click(); await saved(page); }
+      await expand(page, 'Sauvegarde et import'); await page.locator('[data-action="recover"]').click();
+      await page.locator('#notice').filter({hasText: 'État précédent relu'}).waitFor({timeout: 5000});
+      assert.deepEqual(await names(page), saveFirst ? ['Sauvegardée'] : ['Invitation', 'Revue de presse'], `enregistrement préalable : ${saveFirst}`);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});
