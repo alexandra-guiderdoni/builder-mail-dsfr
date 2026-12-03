@@ -135,6 +135,7 @@ Avant la copie ou le téléchargement du HTML, l’atelier contrôle la composit
 
 - lien vers un domaine de démonstration : `.invalid`, `.example`, `.test` ou `example.*` ;
 - texte ou adresse de lien égal à la valeur par défaut du catalogue ;
+- image d’illustration, vignette ou logo d’opérateur restés à l’image d’exemple du catalogue. Les logos Marianne fournis par le catalogue ne sont jamais signalés, pas plus qu’une image remplacée ou une vignette retirée ;
 - poids au-delà de 90 Kio ;
 - intitulé qui affiche un autre domaine que la destination réelle du lien ;
 - caractère de contrôle bidirectionnel dans l’adresse ;

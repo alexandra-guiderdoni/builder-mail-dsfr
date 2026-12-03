@@ -57,7 +57,9 @@ Fin : bonne origine, bonne composition et point de départ observés.
    données jetables, tester le retrait et son annulation si demandés, puis
    retrouver le contenu et l’ordre attendus. Une annulation de retrait de bloc
    ne prouve pas la récupération d’une composition supprimée.
-4. Remplacer les contenus et liens de démonstration pour une édition réelle.
+4. Remplacer les contenus, images d’exemple et liens de démonstration pour une
+   édition réelle ; la vérification avant copie signale une image restée à
+   l’illustration du catalogue (#260), jamais les logos Marianne.
    Une démo fictive peut les garder si leur nature est explicite ; elle ne
    constitue pas un contenu prêt à envoyer. Appliquer la boucle sectionnelle
    de `modes.md` pour les familles utilisées et les deux largeurs utiles.

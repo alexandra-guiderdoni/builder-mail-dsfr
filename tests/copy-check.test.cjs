@@ -5,12 +5,12 @@ const vm = require('node:vm');
 const {domainToUnicode} = require('node:url');
 const {execFileSync} = require('node:child_process');
 
-// #36 : contrôle avant copie. Blocages : composition vide et refus existants. Avertissements : liste fermée de sept règles.
+// #36 : contrôle avant copie. Blocages : composition vide et refus existants. Avertissements : liste fermée de huit règles.
 global.window = global;
 global.MailBuilder = {catalog: JSON.parse(execFileSync('python3', ['-c', 'import json;from scripts.catalogue import compile_catalogue;print(json.dumps(compile_catalogue()))'], {encoding: 'utf8'}))};
 for (const name of ['model.js', 'render.js', 'files.js', 'examples.js', 'checks.js']) vm.runInThisContext(fs.readFileSync('app/source/' + name, 'utf8'), {filename: name});
 const {Model: M, Render: R, Checks: C} = MailBuilder;
-const RULES = ['demo-domain', 'demo-text', 'example-text', 'weight', 'label-domain', 'bidi', 'mixed-script'];
+const RULES = ['demo-domain', 'demo-text', 'demo-image', 'example-text', 'weight', 'label-domain', 'bidi', 'mixed-script'];
 const index = id => MailBuilder.catalog.components.findIndex(c => c.id === id);
 const ok = {bytes: 1000, level: 'ok'};
 // Pied mail-50 aux textes modifiés : seul le lien testé peut produire un avertissement.
@@ -65,10 +65,47 @@ test('(2) texte de démonstration du catalogue resté inchangé', () => {
   const article = M.create('Article', [index('mail-31')]), block = article.blocks[0], definition = M.component(block.component);
   for (const field of definition.fields) if (field.type === 'text') block.values[field.key] = field.default.trim() ? 'Texte rédigé ' + field.key : '';
   block.values.f3 = 'https://www.exemple-info.gouv.fr/article';
+  block.values.f0 = ''; // vignette retirée : l’image d’exemple relève de (2 ter), pas de ce cas
   assert.deepEqual(rules(article), []);
   // Un texte qui ne diffère que par un espace final reste différent de la démonstration.
   block.values.f4 = definition.fields.find(f => f.key === 'f4').default + ' ';
   assert.deepEqual(rules(article), []);
+});
+
+// #260 : une image restée à l’illustration d’exemple du catalogue (16:9 ou carrée, logo d’opérateur compris) est signalée,
+// un point par bloc ; jamais les logos Marianne du catalogue, une image remplacée (locale ou en ligne) ni une vignette retirée.
+test('(2 ter) image d’exemple du catalogue restée inchangée', () => {
+  const written = (id, edit = () => {}) => {
+    const doc = M.create('Images', [index(id)]), block = doc.blocks[0];
+    for (const field of M.component(id).fields) {
+      if (field.type === 'text' && field.default.trim()) block.values[field.key] = 'Texte rédigé ' + field.key;
+      if (field.type === 'url') block.values[field.key] = 'https://www.exemple-info.gouv.fr/' + field.key;
+    }
+    edit(block); return doc;
+  };
+  const only = (doc, rule) => C.warnings(doc, ok).filter(w => w.rule === rule).map(w => [w.field, w.message]);
+  // Illustration 16:9 (mail-27, scénario de l’issue) et carrée (mail-29) : signalées, avec le libellé du champ.
+  for (const id of ['mail-27', 'mail-29']) {
+    const found = only(written(id), 'demo-image');
+    assert.equal(found.length, 1, id); assert.equal(found[0][0], 'field-f0', id);
+    assert.match(found[0][1], /^Bloc 1 « .+ » : image d’exemple du catalogue inchangée \(Image d’illustration\)/, id);
+    assert.deepEqual(rules(written(id)), ['demo-image'], `${id} : rien d’autre que l’image`);
+  }
+  // Deux images d’exemple dans un même bloc : un seul point, qui cite les deux et vise la première.
+  const cards = only(written('mail-46'), 'demo-image');
+  assert.equal(cards.length, 1); assert.equal(cards[0][0], 'field-f1');
+  for (const label of ['Image de la première carte', 'Image de la deuxième carte']) assert.ok(cards[0][1].includes(label), label);
+  // Logo d’opérateur laissé à l’illustration d’exemple : signalé ; logos Marianne du même bloc : jamais.
+  const operator = only(written('mail-03'), 'demo-image');
+  assert.equal(operator.length, 1); assert.equal(operator[0][0], 'field-f4');
+  assert.doesNotMatch(operator[0][1], /Marianne/);
+  for (const id of ['mail-02', 'mail-47']) assert.deepEqual(only(written(id), 'demo-image'), [], id);
+  // Image remplacée par un fichier local ou une adresse en ligne, vignette retirée : rien.
+  const png = 'data:image/png;base64,' + Buffer.from('autre image').toString('base64');
+  assert.deepEqual(only(written('mail-27', b => { b.values.f0 = png; }), 'demo-image'), [], 'image locale');
+  assert.deepEqual(only(written('mail-27', b => { b.remoteImages = {f0: 'https://www.exemple-info.gouv.fr/visuel.png'}; }), 'demo-image'), [], 'image en ligne');
+  assert.deepEqual(only(written('mail-31', b => { b.values.f0 = ''; }), 'demo-image'), [], 'vignette retirée');
+  assert.equal(only(written('mail-31'), 'demo-image').length, 1, 'vignette d’exemple conservée');
 });
 
 // 8b92433 (#120) : une adresse de lien laissée à sa valeur par défaut du catalogue est une valeur de démonstration,
@@ -99,14 +136,15 @@ test('(3) poids au-delà de 90 Kio, sans accuser une image par défaut', () => {
   const heavy = M.create('Lourd', [index('mail-31')]).blocks[0];
   Object.assign(heavy.values, {f2: 'Avant-titre rédigé', f3: 'https://www.exemple-info.gouv.fr/a', f4: 'Titre rédigé', f5: 'Détail rédigé', f6: 'Fin rédigée', f1: 'Alternative rédigée'});
   doc.blocks.push(heavy);
-  assert.deepEqual(rules(doc, {bytes: 92159, level: 'ok'}), []);
-  const warnings = C.warnings(doc, {bytes: 92160, level: 'notice'});
+  // La vignette d’exemple gardée ici est signalée comme image d’exemple (#260), jamais comme cible du poids.
+  assert.deepEqual(rules(doc, {bytes: 92159, level: 'ok'}), ['demo-image']);
+  const warnings = C.warnings(doc, {bytes: 92160, level: 'notice'}).filter(w => w.rule !== 'demo-image');
   assert.deepEqual(warnings.map(w => w.rule), ['weight']);
   assert.ok(doc.blocks.some(b => b.id === warnings[0].block));
   assert.notEqual(M.component(doc.blocks.find(b => b.id === warnings[0].block).component).fields.find(f => 'field-' + f.key === warnings[0].field).type, 'image');
   // #203 : à partir de 92 160 octets, alerte courte sans chiffres techniques.
   assert.match(warnings[0].message, /^Courriel lourd : Gmail risque/); assert.doesNotMatch(warnings[0].message, /octets|Kio|%/);
-  assert.deepEqual(rules(doc, {bytes: 104448, level: 'alert'}), ['weight']);
+  assert.deepEqual(rules(doc, {bytes: 104448, level: 'alert'}), ['weight', 'demo-image']); // tri par bloc : le poids vise le bloc 1, l’image est au bloc 2
 });
 
 test('(4) intitulé affichant un domaine différent de l’hôte réel', () => {

@@ -49,7 +49,7 @@ Relisez le courriel de haut en bas, dans l’aperçu à droite. Les liens de l�
 
 Choisissez « Copier le courriel ».
 
-S’il reste des contenus d’exemple, la fenêtre « Vérifier avant de copier » les liste : textes inchangés, liens de démonstration, « Votre service ». « Aller au bloc » vous amène au champ à corriger. « Copier quand même » copie malgré tout, et « Annuler » ne copie rien.
+S’il reste des contenus d’exemple, la fenêtre « Vérifier avant de copier » les liste : textes et images d’exemple inchangés, liens de démonstration, « Votre service ». « Aller au bloc » vous amène au champ à corriger. « Copier quand même » copie malgré tout, et « Annuler » ne copie rien.
 
 ![Fenêtre « Vérifier avant de copier » : liste des points à vérifier, chacun avec un bouton Aller au bloc.](prise-en-main/06-verifier.png)
 

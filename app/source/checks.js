@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   const A = window.MailBuilder, M = A.Model, get = id => document.getElementById(id);
-  const RULES = Object.freeze(["demo-domain", "demo-text", "example-text", "weight", "label-domain", "bidi", "mixed-script"]);
+  const RULES = Object.freeze(["demo-domain", "demo-text", "demo-image", "example-text", "weight", "label-domain", "bidi", "mixed-script"]);
   // Décodage Punycode (RFC 3492) des étiquettes « xn-- », pour lire l’alphabet réel d’un domaine sans dépendance.
   function punycode(input) {
     const base = 36, tMin = 1, tMax = 26, digit = c => c >= 48 && c <= 57 ? c - 22 : c >= 65 && c <= 90 ? c - 65 : c >= 97 && c <= 122 ? c - 97 : base;
@@ -66,6 +66,10 @@
       ...(block.source ? [{url: block.source, label: block.sourceLabel?.trim() || "Consulter la source", urlField: "article-source", labelField: "article-source-label"}] : [])
     ];
   }
+  // #260 : logos Marianne fournis par le catalogue, voulus par la charte ; repérés par composant et champ, pas par libellé.
+  const MARIANNE = {"mail-02": ["f0", "f2"], "mail-03": ["f0", "f2"], "mail-47": ["f3", "f5"], "mail-48": ["f3", "f5"]};
+  let marianne;
+  const charter = image => (marianne ||= new Set(Object.entries(MARIANNE).flatMap(([id, keys]) => keys.map(key => M.component(id).fields.find(f => f.key === key).default)))).has(image);
   function warnings(value, weight) {
     const found = [], fromExamples = A.Examples?.copied(value) || [];
     value.blocks.forEach((block, index) => {
@@ -80,6 +84,9 @@
         return false;
       });
       if (unchanged.length) add("demo-text", `field-${unchanged[0].key}`, `valeur de démonstration du catalogue inchangée (${unchanged.map(f => f.label).join(", ")}).`);
+      // (2 ter) Image restée à l’illustration d’exemple du catalogue (#260), y compris un logo d’opérateur ; jamais un logo Marianne.
+      const pictures = definition.fields.filter(f => f.type === "image" && f.default && M.imageSource(block, f.key) === f.default && !charter(f.default));
+      if (pictures.length) add("demo-image", `field-${pictures[0].key}`, `image d’exemple du catalogue inchangée (${pictures.map(f => f.label).join(", ")}) : chargez votre image.`);
       // (2 bis) Texte d’un exemple embarqué resté tel quel (#202) ; ses liens relèvent déjà des domaines de démonstration.
       const copied = definition.fields.filter(f => fromExamples.some(h => h.block === block.id && h.key === f.key));
       if (copied.length) add("example-text", `field-${copied[0].key}`, `texte d’exemple inchangé (${copied.map(f => f.label).join(", ")}) : remplacez-le par votre contenu.`);
