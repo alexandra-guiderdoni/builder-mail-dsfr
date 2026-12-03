@@ -26,6 +26,8 @@ async function setBlocks(page, build) {
       empty: () => [],
       healthy: () => [healthy()],
       starter: () => M.create('Départ').blocks,
+      // #260 : bloc « Image 16:9 et source · blanc » ajouté tel quel, seule la légende modifiée, alternative vide.
+      picture: () => { const image = M.createBlock(index('mail-27')); image.values.f2 = 'Photo du service, 2026'; return [healthy(), image]; },
       rules: () => {
         const article = M.createBlock(index('mail-31'));
         Object.assign(article.values, {f0: noise(300, 300), f1: 'Motif synthétique', f2: 'Avant-titre rédigé', f3: 'https://www.exemple-info.gouv.fr/article', f4: 'Titre rédigé', f5: 'Détail rédigé', f6: 'Fin rédigée'});
@@ -43,6 +45,24 @@ async function setBlocks(page, build) {
   }), build);
 }
 const expectedWarnings = page => page.evaluate(() => MailBuilder.Checks.warnings(MailBuilder.doc(), MailBuilder.Render.weightDetails(MailBuilder.Render.clipboardHtml(MailBuilder.doc()), MailBuilder.doc())));
+
+test('chromium : une image d’exemple du catalogue ouvre la vérification et mène au champ image (#260)', async () => {
+  const browser = await playwright.chromium.launch();
+  try {
+    const {page} = await open(browser, {offline: true, ...permissions('chromium')}, capture);
+    await setBlocks(page, 'picture'); await watchDialog(page);
+    assert.ok(await page.evaluate(() => MailBuilder.Render.weightDetails(MailBuilder.Render.clipboardHtml(MailBuilder.doc()), MailBuilder.doc()).level === 'ok'), 'sous le repère de poids, comme dans l’issue');
+    await click(page, '[data-action=copy]');
+    await page.locator('#check-dialog').waitFor({state: 'visible'});
+    const items = await page.locator('#check-list li p').allTextContents();
+    assert.equal(items.length, 1, items.join(' | '));
+    assert.match(items[0], /^Bloc 2 « Image 16:9 et source · blanc » : image d’exemple du catalogue inchangée \(Image d’illustration\)/);
+    await page.locator('#check-list li').first().locator('button').click();
+    await page.locator('#check-dialog').waitFor({state: 'hidden'});
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'field-f0', 'le focus est sur le champ image');
+    assert.equal(await copies(page), 0, 'aller au bloc ne copie rien');
+  } finally { await browser.close(); }
+});
 
 for (const engine of ['chromium', 'webkit']) {
   test(`${engine} : composition vide bloquée ; composition saine copiée et téléchargée sans étape`, async () => {

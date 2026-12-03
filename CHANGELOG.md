@@ -1,5 +1,10 @@
 # Historique des livraisons
 
+## 3 décembre 2026 - Vérification avant copie : l’image d’exemple du catalogue est signalée (#260)
+
+- **Image oubliée :** un bloc ajouté avec l’illustration d’exemple du catalogue, dont seuls les textes étaient rédigés, se copiait sans avertissement tant que le courriel restait léger. La fenêtre « Vérifier avant de copier » signale maintenant « image d’exemple du catalogue inchangée », avec « Aller au bloc » qui place le curseur sur le champ de l’image. Un seul point par bloc, même avec deux images (« Deux cartes d’information »).
+- **Ce qui n’est pas signalé :** les logos Marianne fournis par le catalogue, voulus par la charte, une image remplacée par un fichier ou une adresse en ligne, une vignette retirée. Le logo d’opérateur laissé à l’image d’exemple est signalé. Les alternatives textuelles vides restent hors de ce contrôle (images décoratives).
+
 ## 3 décembre 2026 - Fenêtres « Restaurer » et « Tout effacer » à la largeur des autres confirmations (#258)
 
 - **Fenêtres trop larges :** « Remplacer toutes vos newsletters ? » et « Tout effacer dans ce navigateur ? » occupaient presque toute la largeur de l’écran (1 882 px sur un écran de 1 920 px), texte sur une ou deux très longues lignes et boutons collés à gauche. Elles reprennent la présentation des autres confirmations : 560 px au plus, marges, bordure bleue, fond assombri, marges réduites sur petit écran.

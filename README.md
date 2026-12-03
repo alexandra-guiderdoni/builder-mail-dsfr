@@ -18,7 +18,7 @@ Pas à pas et en images : le [guide de prise en main](docs/PRISE-EN-MAIN.md), ci
 3. **Relisez l’aperçu** du courriel.
 4. **Copiez le courriel.** « Copier le courriel », puis collez dans un nouveau message de votre messagerie (`Ctrl+V`, ou `⌘V` sur Mac). Ajoutez l’objet, puis **envoyez-vous d’abord un test.**
 
-Avant la copie, l’atelier signale ce qui reste à vérifier : textes d’exemple non remplacés, liens de démonstration, « Votre service » à la place du nom de votre service.
+Avant la copie, l’atelier signale ce qui reste à vérifier : textes et images d’exemple non remplacés, liens de démonstration, « Votre service » à la place du nom de votre service.
 
 ## Ne pas perdre votre travail
 
