@@ -1,5 +1,11 @@
 # Historique des livraisons
 
+## 3 décembre 2026 - Fenêtres « Restaurer » et « Tout effacer » à la largeur des autres confirmations (#258)
+
+- **Fenêtres trop larges :** « Remplacer toutes vos newsletters ? » et « Tout effacer dans ce navigateur ? » occupaient presque toute la largeur de l’écran (1 882 px sur un écran de 1 920 px), texte sur une ou deux très longues lignes et boutons collés à gauche. Elles reprennent la présentation des autres confirmations : 560 px au plus, marges, bordure bleue, fond assombri, marges réduites sur petit écran.
+- **Messages d’erreur :** les zones d’erreur de ces deux fenêtres prennent la couleur d’erreur, comme celle de la fenêtre de bibliothèque.
+- **Titres :** une espace insécable empêche le « ? » des deux titres de passer seul à la ligne dans la fenêtre plus étroite.
+
 ## 3 décembre 2026 - Restauration : une promesse de récupération exacte (#261)
 
 - **Promesse trop large :** après « Restaurer une sauvegarde », la fenêtre de confirmation et l’annonce assuraient que les newsletters remplacées restaient récupérables par « Restaurer l’état précédent ». L’état précédent ne garde que ce qui précède le dernier enregistrement réussi : « Enregistrer maintenant », l’ouverture d’une autre newsletter ou une écriture automatique le remplacent, même sans modification. Les deux messages disent maintenant « jusqu’au prochain enregistrement, automatique ou manuel ».
