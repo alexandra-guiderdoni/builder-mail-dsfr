@@ -71,7 +71,7 @@ Cinquante vidéos courtes, pour prendre en main l’atelier. Commencez par le pa
 **[Voir toute la playlist sur YouTube](https://www.youtube.com/playlist?list=PLTWNh4JNTik0)**
 
 <details>
-<summary><strong>Parcours en 9 chapitres</strong> (12 min 37 s) : de l’ouverture de l’atelier à l’envoi de test</summary>
+<summary><strong>Parcours en 9 chapitres</strong> (12 min 42 s) : de l’ouverture de l’atelier à l’envoi de test</summary>
 
 **01. Ouvrir l’atelier** (31 s)
 
